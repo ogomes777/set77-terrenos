@@ -160,6 +160,8 @@ export function Experience({ slug }: { slug: string }) {
       if (id === current) return;
       sections.get(current)?.classList.remove('is-active');
       sections.get(id)?.classList.add('is-active', 'is-visible');
+      // a conversa fica em fluxo normal: cabeçalho ganha fundo e o selo sai de cima do formulário
+      document.documentElement.classList.toggle('is-flow', id === 'conversation');
       current = id;
     };
     const onScroll = () => {
@@ -184,6 +186,7 @@ export function Experience({ slug }: { slug: string }) {
       window.removeEventListener('resize', onScroll);
       document.removeEventListener('focusin', onFocus);
       cancelAnimationFrame(raf);
+      document.documentElement.classList.remove('is-flow');
     };
   }, [api]);
 

@@ -455,8 +455,11 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     }
     const sceneNow = sceneAt(s.journey === 'cinematic' ? ts : savedTs).id;
     if (sceneNow !== lastScene) {
+      // o texto troca pela rolagem bruta e a câmera pelo progresso amortecido: zerar o modo de
+      // construção ao ENTRAR desfaria um clique feito antes de a câmera chegar; zera só ao SAIR de 'imaginar'
+      const leftImagine = lastScene === 'imagine';
       lastScene = sceneNow;
-      store.setState({ scene: sceneNow, constructionMode: 'auto' });
+      store.setState(leftImagine ? { scene: sceneNow, constructionMode: 'auto' } : { scene: sceneNow });
     }
 
     // dono da câmera
@@ -584,9 +587,11 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       const el = poiEls.get(p.id);
       if (!el) continue;
       v.copy(poiPos.get(p.id)!).project(camera);
-      // na jornada (desktop) o terço esquerdo pertence ao texto: POIs ali ficam ocultos
+      // na jornada o campo do texto fica livre de POIs: terço esquerdo no desktop; topo e coluna direita (ações) no retrato
       const sx = ((v.x + 1) / 2) * W;
-      const clearOfCopy = s.journey !== 'cinematic' || W < 900 || W / H < 1 || (sx > W * 0.46 && sx < W * 0.86);
+      const sy = ((1 - v.y) / 2) * H;
+      const wide = W >= 900 && W / H >= 1;
+      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > W * 0.46 && sx < W * 0.86 : sy > H * 0.62 && sx < W - 150);
       const vis = showPois && clearOfCopy && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       if (el.dataset.visible !== String(vis)) el.dataset.visible = String(vis);
       if (vis) el.style.transform = `translate3d(${((v.x + 1) / 2) * W}px, ${((1 - v.y) / 2) * H}px, 0)`;
@@ -741,6 +746,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
         trees: veg.counts,
         lots: lots.lots.length,
         progress: ts,
+        construction: +growth.toFixed(3),
         owner: cameraOwnerFor(store.getState().journey),
         orbitEnabled: controls.enabled,
         frameTimes: [...frameTimes],

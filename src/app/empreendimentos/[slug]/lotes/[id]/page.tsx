@@ -76,7 +76,7 @@ export default async function LotPage({ params }: Props) {
             <p className="eyebrow">{plan.development.title} · ficha do lote</p>
             <h1 className="display">{lotTitle(lot)}</h1>
             <p style={{ marginTop: 16 }}>
-              <span className="status-pill">
+              <span className="status-pill" data-testid="lot-status">
                 <Swatch status={lot.status} />
                 {STATUS_LABEL[lot.status]}
               </span>

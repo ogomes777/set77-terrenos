@@ -196,7 +196,9 @@ export function Scenes() {
             {STATUS_ORDER.filter((st) => counts[st]).map((st) => (
               <li key={st}>
                 <Swatch status={st} />
-                {STATUS_LABEL[st]} <span className="note">· {counts[st]}</span>
+                <span>
+                  {STATUS_LABEL[st]} <span className="note nowrap">· {counts[st]}</span>
+                </span>
               </li>
             ))}
             <li>
@@ -266,7 +268,7 @@ export function Scenes() {
             {AREA_BANDS.slice(1).map((b) => {
               const on = filters.minArea === b.min && filters.maxArea === b.max;
               return (
-                <button key={b.id} type="button" className="chip" aria-pressed={on} onClick={() => store.setState({ filters: { ...filters, minArea: on ? null : b.min, maxArea: on ? null : b.max } })}>
+                <button key={b.id} type="button" className="chip hide-sm" aria-pressed={on} onClick={() => store.setState({ filters: { ...filters, minArea: on ? null : b.min, maxArea: on ? null : b.max } })}>
                   {b.label}
                 </button>
               );
@@ -283,7 +285,7 @@ export function Scenes() {
               </>
             )}
           </p>
-          <div className="featured reveal">
+          <div className="featured reveal" data-testid="featured-lot" data-lot={focus.id}>
             <Swatch status={focus.status} />
             <p>
               <b>{selectedId ? 'Selecionado' : 'Em destaque'}:</b> {lotTitle(focus)} · {formatArea(focus.areaM2)} · {STATUS_LABEL[focus.status]}
@@ -371,6 +373,9 @@ export function Scenes() {
             Vamos conversar sobre <em>este lote?</em>
           </h2>
           <p className="lede reveal">O atendimento recebe o contexto do que você viu: lote, área e cenário explorado. Sem formulário genérico.</p>
+          <p className="note reveal" style={{ marginTop: 12 }}>
+            Estudo conceitual: geometria, lotes e situações são fictícios. Nesta demonstração nada é enviado.
+          </p>
           <div className="tools reveal">
             <button type="button" className="btn" onClick={() => store.setState({ browserOpen: true })}>
               Trocar de lote

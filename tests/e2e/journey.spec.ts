@@ -8,16 +8,102 @@ test.describe('jornada principal', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('O próximo capítulo começa');
     expect(await waitSpatial(page)).toBe('ready');
     await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic');
-    // percorre ida e volta rapidamente
-    for (const p of [0.3, 0.6, 1, 0.45, 0]) {
+    const info = await page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { owner: string; calls: number } }).info());
+    expect(info.owner).toBe('director');
+    expect(info.calls).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('rolagem rápida com inversão: sem salto de pose, converge e não prende (caso 5)', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/?qa');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('O próximo capítulo começa');
+    expect(await waitSpatial(page)).toBe('ready');
+    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic');
+    // amostra o progresso amortecido a cada quadro enquanto a rolagem salta e inverte
+    await page.evaluate(() => {
+      const qa = window.__TERRENOS_QA__ as { info: () => { progress: number } };
+      const w = window as unknown as { __samples: number[]; __sampling: boolean };
+      w.__samples = [];
+      w.__sampling = true;
+      const tick = () => {
+        w.__samples.push(qa.info().progress);
+        if (w.__sampling) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    for (const p of [0.3, 0.6, 1, 0.45, 0.8, 0]) {
       await scrollToProgress(page, p);
       await page.waitForTimeout(250);
     }
-    await page.waitForTimeout(1500);
-    const info = await page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { progress: number; owner: string } }).info());
+    const samples = await page.evaluate(() => {
+      const w = window as unknown as { __samples: number[]; __sampling: boolean };
+      w.__sampling = false;
+      return w.__samples;
+    });
+    let maxStep = 0;
+    for (let i = 1; i < samples.length; i++) maxStep = Math.max(maxStep, Math.abs(samples[i] - samples[i - 1]));
+    expect(samples.length).toBeGreaterThan(3);
+    expect(maxStep).toBeLessThan(0.05); // nenhum corte de pose entre quadros
+    // converge para o topo (sem pin preso), mesmo com renderização por software lenta
+    await expect.poll(async () => page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { progress: number } }).info().progress), { timeout: 60_000 }).toBeLessThan(0.01);
+    const info = await page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { owner: string; calls: number } }).info());
     expect(info.owner).toBe('director');
-    expect(info.progress).toBeLessThan(0.02);
+    expect(info.calls).toBeGreaterThan(0); // houve desenho (não é tela vazia)
+    await expect(page.locator('section[data-scene="territory"]')).toHaveClass(/is-active/);
+    await expect(page.locator('html')).not.toHaveClass(/is-locked/);
     expect(errors).toEqual([]);
+  });
+
+  test('construção: mostrar e remover não muda lote, polígono nem situação (caso 6)', async ({ page }) => {
+    await page.goto('/?qa');
+    expect(await waitSpatial(page)).toBe('ready');
+    const before = await page.evaluate(() => {
+      const qa = window.__TERRENOS_QA__ as { store: { getState: () => { selectedLotId: string | null } } };
+      return qa.store.getState().selectedLotId;
+    });
+    await scrollToProgress(page, 0.72);
+    const scene = page.locator('section[data-scene="imagine"].is-active');
+    await expect(scene).toBeVisible();
+    const featured = await page.locator('section[data-scene="choose"] [data-testid="featured-lot"]').getAttribute('data-lot');
+    await scene.getByRole('button', { name: 'Ver terreno vazio' }).click();
+    await expect(scene.getByRole('button', { name: 'Ver terreno vazio' })).toHaveAttribute('aria-pressed', 'true');
+    const growth = () => page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { construction: number } }).info().construction);
+    await expect.poll(growth, { timeout: 30_000 }).toBe(0);
+    await scene.getByRole('button', { name: 'Ver construção' }).click();
+    await expect.poll(growth, { timeout: 30_000 }).toBe(1);
+    // o mesmo lote continua em foco, com a mesma situação e a mesma geometria
+    const after = await page.evaluate(() => {
+      const qa = window.__TERRENOS_QA__ as { store: { getState: () => { selectedLotId: string | null } } };
+      return qa.store.getState().selectedLotId;
+    });
+    expect(after).toBe(before);
+    expect(await page.locator('section[data-scene="choose"] [data-testid="featured-lot"]').getAttribute('data-lot')).toBe(featured);
+    await page.goto(`/empreendimentos/estudo-01/lotes/${featured}`);
+    await expect(page.getByTestId('lot-status')).toContainText('Disponível');
+  });
+
+  test('tour da casa: percorre ambientes, sai e volta ao mesmo ponto da jornada (G3)', async ({ page }) => {
+    await page.goto('/?qa');
+    expect(await waitSpatial(page)).toBe('ready');
+    await scrollToProgress(page, 0.86);
+    const scene = page.locator('section[data-scene="enter"].is-active');
+    await expect(scene).toBeVisible();
+    const y0 = await page.evaluate(() => window.scrollY);
+    await scene.getByRole('button', { name: 'Fazer o tour da casa' }).click();
+    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'tour', { timeout: 30_000 });
+    const owner = () => page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { owner: string } }).info().owner);
+    expect(await owner()).toBe('tour');
+    const bar = page.getByTestId('tour-bar');
+    await expect(bar).toContainText('1/4');
+    await bar.getByRole('button', { name: 'Próximo ambiente' }).click();
+    await expect(bar).toContainText('2/4', { timeout: 30_000 });
+    await page.keyboard.press('ArrowRight');
+    await expect(bar).toContainText('3/4', { timeout: 30_000 });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic', { timeout: 30_000 });
+    expect(await owner()).toBe('director');
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - y0)).toBeLessThan(4);
   });
 
   test('lista → ficha: mesmo ID na URL, na ficha e no mapa', async ({ page }) => {
@@ -119,7 +205,7 @@ test.describe('sem WebGL e sem JavaScript', () => {
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('#conversar h2')).toBeVisible();
+    await expect(page.locator('#conversar-t')).toBeVisible();
     await page.goto('/empreendimentos/estudo-01');
     await page.locator('a[data-lot="e01-b07"]').first().click();
     await expect(page).toHaveURL(/lotes\/e01-b07/);
@@ -139,7 +225,7 @@ test.describe('sem WebGL e sem JavaScript', () => {
 });
 
 test.describe('responsivo', () => {
-  for (const [w, h] of [[360, 800], [390, 844], [768, 1024], [1920, 1080]] as const) {
+  for (const [w, h] of [[360, 800], [390, 844], [768, 1024], [1440, 900], [1920, 1080]] as const) {
     test(`sem rolagem horizontal em ${w}×${h} @mobile`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h } });
       const page = await ctx.newPage();

@@ -4,7 +4,8 @@
 // Uso: npm run build && npm start (porta 3077 ou BASE_URL) e, noutro terminal,
 //      npm run qa:evidence
 import { chromium, devices } from '@playwright/test';
-import { mkdir, writeFile, readdir, stat, rm } from 'node:fs/promises';
+import { mkdir, writeFile, readdir, stat, rm, readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -12,7 +13,7 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:3077';
 const VERSION = process.env.EVIDENCE_VERSION ?? 'v0.1.0';
 const OUT = path.resolve('qa/evidence', VERSION);
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const ONLY = (process.env.ONLY ?? 'desktop,mobile,states,video,fallback').split(',');
+const ONLY = (process.env.ONLY ?? 'desktop,mobile,states,cycles,video,fallback').split(',');
 const SCENE_POINTS = [
   ['01-territorio', 0.03],
   ['02-chegada', 0.2],
@@ -90,7 +91,8 @@ async function dirSize(dir) {
 }
 
 await mkdir(OUT, { recursive: true });
-const browser = await chromium.launch({ args: ARGS });
+// memória precisa e GC exposto só para a medição de ciclos
+const browser = await chromium.launch({ args: [...ARGS, '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const report = {
   version: VERSION,
   capturedAt: new Date().toISOString(),
@@ -160,6 +162,31 @@ if (ONLY.includes('states')) {
   await ctx.close();
 }
 
+if (ONLY.includes('cycles')) {
+  // três ciclos completos de ida e volta: procura acúmulo de geometria/textura/heap (PERFORMANCE_E_ACESSIBILIDADE.md)
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  watch(page, 'cycles');
+  await page.goto(`${BASE}/?qa`);
+  await ready(page);
+  const snap = async () =>
+    page.evaluate(() => {
+      const i = window.__TERRENOS_QA__?.info() ?? {};
+      const m = performance.memory;
+      return { geometries: i.geometries, textures: i.textures, programs: i.programs, heapMB: m ? +(m.usedJSHeapSize / 2 ** 20).toFixed(1) : null };
+    });
+  const samples = [{ cycle: 0, ...(await snap()) }];
+  for (let c = 1; c <= 3; c++) {
+    for (const p of [0.2, 0.47, 0.775, 0.885, 1, 0.6, 0.3, 0]) await goProgress(page, p, 200);
+    await page.evaluate(() => window.gc?.());
+    await page.waitForTimeout(200);
+    await page.waitForTimeout(800);
+    samples.push({ cycle: c, ...(await snap()) });
+  }
+  report.cycles = { samples, note: 'heap = performance.memory (Chromium, memória precisa) após window.gc() exposto por --js-flags=--expose-gc.' };
+  await ctx.close();
+}
+
 if (ONLY.includes('fallback')) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -225,8 +252,17 @@ try {
   const sizes = await Promise.all(chunks.filter((f) => f.endsWith('.js')).map(async (f) => ({ f, b: (await stat(path.join('.next/static/chunks', f))).size })));
   sizes.sort((a, b) => b.b - a.b);
   report.bundle.largestChunks = sizes.slice(0, 6);
-} catch {
-  report.bundle = null;
+  // JS inicial da página (scripts referenciados no HTML de /), em gzip; o 3D chega depois, sob demanda
+  const html = await (await fetch(`${BASE}/`)).text();
+  const srcs = [...new Set([...html.matchAll(/<script[^>]+src="(\/_next\/static\/[^"]+\.js)"/g)].map((m) => m[1]))];
+  let initialGzip = 0;
+  for (const src of srcs) initialGzip += gzipSync(await readFile(path.join('.next', src.replace('/_next/', '')))).length;
+  report.bundle.initialScripts = srcs.length;
+  report.bundle.initialJsGzipBytes = initialGzip;
+  const spatialChunk = sizes.find(({ f }) => !srcs.some((x) => x.endsWith(f)));
+  report.bundle.largestLazyChunk = spatialChunk ? { f: spatialChunk.f, bytes: spatialChunk.b, gzipBytes: gzipSync(await readFile(path.join('.next/static/chunks', spatialChunk.f))).length } : null;
+} catch (e) {
+  report.bundleError = String(e);
 }
 report.console = consoleLog;
 await writeFile(path.join(OUT, 'metrics.json'), JSON.stringify(report, null, 2));

@@ -7,7 +7,7 @@ export function trackErrors(page: Page) {
     if (m.type() !== 'error') return;
     const t = m.text();
     // ruído conhecido do WebGL por software em headless (não é erro do produto)
-    if (/GPU stall|GL Driver Message|swiftshader|WebGL: INVALID/i.test(t)) return;
+    if (/GPU stall|GL Driver Message/i.test(t)) return;
     errors.push(t);
   });
   return errors;
