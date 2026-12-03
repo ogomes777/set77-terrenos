@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+test-results/
+playwright-report/
+# Mídia de terceiros do pacote de referência: estudo local, nunca publicada neste repositório público.
+docs/briefing/referencias/originais/
+docs/briefing/referencias/contatos/
+# Saídas temporárias de QA (evidências finais ficam em qa/evidence/<versao>/)
+qa/tmp/

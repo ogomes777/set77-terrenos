@@ -1,0 +1,89 @@
+{
+  "status": "proposal-not-final-geometry",
+  "unit": "m",
+  "up": "Y",
+  "origin": "concept-local-to-be-aligned",
+  "shots": [
+    {
+      "id": "territory",
+      "range": [
+        0,
+        0.12
+      ],
+      "framing": "aerial-wide",
+      "targetEntity": "development",
+      "portrait": "independent-pose",
+      "copy": "O próximo capítulo começa no lugar."
+    },
+    {
+      "id": "arrival",
+      "range": [
+        0.12,
+        0.25
+      ],
+      "framing": "aerial-to-gate",
+      "targetEntity": "gate",
+      "portrait": "independent-pose"
+    },
+    {
+      "id": "daily-life",
+      "range": [
+        0.25,
+        0.4
+      ],
+      "framing": "human-scale-amenities",
+      "targetEntity": "amenities",
+      "portrait": "independent-pose"
+    },
+    {
+      "id": "masterplan",
+      "range": [
+        0.4,
+        0.53
+      ],
+      "framing": "aerial-oblique",
+      "targetEntity": "lotCollection",
+      "portrait": "fit-visible-collection"
+    },
+    {
+      "id": "choose",
+      "range": [
+        0.53,
+        0.65
+      ],
+      "framing": "stable-selection",
+      "targetEntity": "selectedLot",
+      "portrait": "bottom-sheet-safe-area"
+    },
+    {
+      "id": "imagine",
+      "range": [
+        0.65,
+        0.8
+      ],
+      "framing": "same-lot-construction",
+      "targetEntity": "scenario",
+      "portrait": "independent-pose"
+    },
+    {
+      "id": "enter",
+      "range": [
+        0.8,
+        0.9
+      ],
+      "framing": "facade-to-interior",
+      "targetEntity": "house",
+      "portrait": "independent-pose"
+    },
+    {
+      "id": "conversation",
+      "range": [
+        0.9,
+        1
+      ],
+      "framing": "horizon-and-summary",
+      "targetEntity": "development",
+      "portrait": "summary-first"
+    }
+  ]
+}

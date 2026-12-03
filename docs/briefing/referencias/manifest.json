@@ -1,0 +1,610 @@
+[
+  {
+    "id": "V01",
+    "file": "referencias/originais/V01.mp4",
+    "duration": 27.868333,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 14,
+    "audio": true,
+    "title": "Mapa de lotes e ficha",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.11.52.mp4",
+    "sheet": "referencias/contatos/V01.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "observation": "Visão de território vegetado com demarcações."
+      },
+      {
+        "start": 6,
+        "end": 10,
+        "observation": "Ficha do lote e dados de área/orientação em tela; detalhes não integralmente legíveis."
+      },
+      {
+        "start": 10,
+        "end": 16,
+        "observation": "Masterplan colorido, destaque de unidade e painel sobre mapa."
+      },
+      {
+        "start": 16,
+        "end": 24,
+        "observation": "Telas promocionais de produto unificado e uso em diferentes dispositivos."
+      },
+      {
+        "start": 24,
+        "end": 28,
+        "observation": "Retorno ao território e assinatura de plot mapping."
+      }
+    ],
+    "application": "Camada de lotes sobre terreno + ficha e estados. Implementação proposta: geometria semântica/raycast ou SVG sobre mapa, não backend inferido.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "eb0f85e0951c7a83c69f4a83413848890ab81fdbf70bb0b570ff527c4749aa34",
+    "bytes": 2927832
+  },
+  {
+    "id": "V02",
+    "file": "referencias/originais/V02.mp4",
+    "duration": 39.12,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 20,
+    "audio": true,
+    "title": "Área industrial e limites aéreos",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.12.03.mp4",
+    "sheet": "referencias/contatos/V02.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "observation": "Aérea industrial com perímetro e texto de área."
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "observation": "Acesso viário e inserção territorial; proposta comercial sobre a imagem."
+      },
+      {
+        "start": 14,
+        "end": 20,
+        "observation": "Segundo perímetro com medida exibida na gravação."
+      },
+      {
+        "start": 20,
+        "end": 28,
+        "observation": "Linha de distância e nova área com contorno colorido."
+      },
+      {
+        "start": 28,
+        "end": 39,
+        "observation": "Outra demarcação junto à rodovia e encerramento."
+      }
+    ],
+    "application": "Áreas industriais: perímetro e acessos para leitura de escala. Usar drone licenciado + overlay original ou terreno 3D; números do vídeo não são dados do projeto.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "5a9c263b88de74aba5572924db9b9a0dc492bd7a8cf09c7533342ed36bbca5e5",
+    "bytes": 4119346
+  },
+  {
+    "id": "V03",
+    "file": "referencias/originais/V03.mp4",
+    "duration": 35.586667,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 18,
+    "audio": true,
+    "title": "Implantação e sobrevoo de condomínio",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.12.13.mp4",
+    "sheet": "referencias/contatos/V03.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 10,
+        "observation": "Sobrevoo de ruas e lotes vazios com divisões claras."
+      },
+      {
+        "start": 10,
+        "end": 14,
+        "observation": "Portaria em escala humana."
+      },
+      {
+        "start": 14,
+        "end": 24,
+        "observation": "Aérea retorna e mostra implantação com construções."
+      },
+      {
+        "start": 24,
+        "end": 35,
+        "observation": "Percurso pelas ruas com vistas de casas e áreas verdes."
+      }
+    ],
+    "application": "Uma implantação coerente conduz portaria, ruas e construções. Criar cena mestre e poses que compartilham coordenadas.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "0d26c1b7249c44b5dec5c2ab46c37ee0c873eac2b5a5384430682e654e5105ff",
+    "bytes": 3711341
+  },
+  {
+    "id": "V04",
+    "file": "referencias/originais/V04.mp4",
+    "duration": 71.681678,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 36,
+    "audio": true,
+    "title": "Mapa, painel e ficha PDF",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.12.30.mp4",
+    "sheet": "referencias/contatos/V04.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 4,
+        "observation": "Abertura de outro conteúdo antes da demonstração principal."
+      },
+      {
+        "start": 4,
+        "end": 24,
+        "observation": "Masterplan com unidades coloridas, zoom e fichas flutuantes."
+      },
+      {
+        "start": 24,
+        "end": 36,
+        "observation": "Tabela/painel com registros e detalhe lateral."
+      },
+      {
+        "start": 36,
+        "end": 56,
+        "observation": "Ficha PDF por unidade com imagens, dados, QR e mapa visíveis."
+      },
+      {
+        "start": 56,
+        "end": 71,
+        "observation": "Retorno ao mapa e seleção de diferentes unidades."
+      }
+    ],
+    "application": "Conectar interface pública e operação: catálogo por ID, painel autorizado e PDF da revisão publicada. O vídeo não comprova sincronização real.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "5ed5a147ea490963e337537a7be894f9a30ecccd3a33e4ed1b67fed9e920ceac",
+    "bytes": 6475358
+  },
+  {
+    "id": "V05",
+    "file": "referencias/originais/V05.mp4",
+    "duration": 23.935011,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 12,
+    "audio": true,
+    "title": "Tour de interiores",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.13.03.mp4",
+    "sheet": "referencias/contatos/V05.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "observation": "Aérea de conjunto residencial e aproximação de edifícios."
+      },
+      {
+        "start": 6,
+        "end": 18,
+        "observation": "Percurso de interiores: living, cozinha, quartos e varanda."
+      },
+      {
+        "start": 18,
+        "end": 24,
+        "observation": "Chamada comercial e retorno ao conjunto; sem prova do mecanismo de renderização."
+      }
+    ],
+    "application": "Tour opcional após escolher lote/casa. Pode usar panorama ou 3D verdadeiro conforme asset; distinguir os modos.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "7511d7524f7457419b2f56ac3a1b1cefb7ecafacfd541d16d400ebbd03d4a987",
+    "bytes": 2951956
+  },
+  {
+    "id": "V06",
+    "file": "referencias/originais/V06.mp4",
+    "duration": 45.853333,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 23,
+    "audio": true,
+    "title": "Navegação em loteamento e casas",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.20.56.mp4",
+    "sheet": "referencias/contatos/V06.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 12,
+        "observation": "Vista aérea baixa com casas, lotes e relevo."
+      },
+      {
+        "start": 12,
+        "end": 22,
+        "observation": "Alterna perspectiva geral e percursos por unidades."
+      },
+      {
+        "start": 22,
+        "end": 34,
+        "observation": "Câmeras próximas de casas e ruas, carro presente na cena."
+      },
+      {
+        "start": 34,
+        "end": 46,
+        "observation": "Continuação por vias e retorno à aérea de referência."
+      }
+    ],
+    "application": "Usar relevo e altura humana para compreender lote. Evitar navegação livre obrigatória para encontrar ficha e contato.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "5e2a3510a963a814cd5c99d3a6772a9603dab5d4327a148053c952b0e5837e7b",
+    "bytes": 4800167
+  },
+  {
+    "id": "V07",
+    "file": "referencias/originais/V07.mp4",
+    "duration": 34.368333,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 17,
+    "audio": true,
+    "title": "Mundo navegável com carro/avatar",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.33.39.mp4",
+    "sheet": "referencias/contatos/V07.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "observation": "Carro em terceira pessoa percorre rua e portaria."
+      },
+      {
+        "start": 6,
+        "end": 14,
+        "observation": "Avatar em terreno e vista próxima de água; interface de customização do carro."
+      },
+      {
+        "start": 14,
+        "end": 24,
+        "observation": "Alterna dirigir e caminhar em áreas de passeio."
+      },
+      {
+        "start": 24,
+        "end": 34,
+        "observation": "Escala sobe ao masterplan e território, com nuvens/encerramento."
+      }
+    ],
+    "application": "Avatar/carro são expansão P3. Priorizar compreensão e retorno à seleção; a gravação não fornece física ou engine.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "cafc00eec850456ac03ba79eef2a195f750fe74261338c1e5ce304b687113f00",
+    "bytes": 3582630
+  },
+  {
+    "id": "V08",
+    "file": "referencias/originais/V08.mp4",
+    "duration": 42.783333,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 21,
+    "audio": true,
+    "title": "POIs, lotes e exploração",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.33.58.mp4",
+    "sheet": "referencias/contatos/V08.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 10,
+        "observation": "Avatar próximo de playground/piscina e equipamentos."
+      },
+      {
+        "start": 10,
+        "end": 18,
+        "observation": "Aérea com marcadores de lotes e POIs; seleção abre painel."
+      },
+      {
+        "start": 18,
+        "end": 28,
+        "observation": "Customização/visualização de carro e deslocamento à portaria."
+      },
+      {
+        "start": 28,
+        "end": 36,
+        "observation": "Avatar caminha em lote e código de unidade aparece."
+      },
+      {
+        "start": 36,
+        "end": 43,
+        "observation": "Retorno ao masterplan e aos espaços comuns."
+      }
+    ],
+    "application": "POIs de lazer e lotes com contexto. Propor ícones só no modo explorar, sem sobrecarregar o filme.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "ec04435cbc1255f2609077689dc55418e2814ae7b7c7032fd3970dc0dcfff0fd",
+    "bytes": 4472591
+  },
+  {
+    "id": "V09",
+    "file": "referencias/originais/V09.mp4",
+    "duration": 51.636667,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 26,
+    "audio": true,
+    "title": "Tabela de vendas espacial",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.34.18.mp4",
+    "sheet": "referencias/contatos/V09.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 22,
+        "observation": "Mapa com estoque colorido e filtros laterais, zoom entre escalas."
+      },
+      {
+        "start": 22,
+        "end": 36,
+        "observation": "Aproximação ao lote, destaque e representação de casa."
+      },
+      {
+        "start": 36,
+        "end": 52,
+        "observation": "Retorno à implantação e agrupamento de unidades. Claim sobre IA é texto promocional; não há prova de funcionamento interno."
+      }
+    ],
+    "application": "Construir estoque com fonte oficial e visualização progressiva. Não prometer IA apenas porque aparece num anúncio.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "bc1e80e59d14cb85712a6dcd0dec47502bdc0091d9cc2abb6af602853606560e",
+    "bytes": 4662841
+  },
+  {
+    "id": "V10",
+    "file": "referencias/originais/V10.mp4",
+    "duration": 55.421667,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 28,
+    "audio": true,
+    "title": "Masterplan e contexto territorial",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.34.33.mp4",
+    "sheet": "referencias/contatos/V10.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 12,
+        "observation": "Masterplan residencial e equipamentos de lazer."
+      },
+      {
+        "start": 12,
+        "end": 28,
+        "observation": "Aproximação à altura da rua e fachadas, mantendo contexto."
+      },
+      {
+        "start": 28,
+        "end": 42,
+        "observation": "Mapa territorial com marcações/círculos sobre entorno."
+      },
+      {
+        "start": 42,
+        "end": 55,
+        "observation": "Retorno às áreas de lazer e conjunto; tela final NAVIGO visível."
+      }
+    ],
+    "application": "Continuidade territorial: aéreo, rua e entorno pertencem ao mesmo empreendimento. Registrar fontes de mapa e direitos.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "ee174966f76e59ade9518b5d3a8f4190e8a62277cc26072af26a8ad2c41a85eb",
+    "bytes": 4950913
+  },
+  {
+    "id": "V11",
+    "file": "referencias/originais/V11.mp4",
+    "duration": 142.51,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 71,
+    "audio": true,
+    "title": "Loteamento interativo, panoramas e estoque",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.35.35.mp4",
+    "sheet": "referencias/contatos/V11.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 24,
+        "observation": "Demonstração comentada de masterplan e seleção de unidade."
+      },
+      {
+        "start": 24,
+        "end": 46,
+        "observation": "Ficha sobre mapa e panorama de lote."
+      },
+      {
+        "start": 46,
+        "end": 64,
+        "observation": "Navegação por panoramas de áreas comuns/equipamentos."
+      },
+      {
+        "start": 64,
+        "end": 80,
+        "observation": "Campos da ficha, mapa de localização e masterplan."
+      },
+      {
+        "start": 80,
+        "end": 96,
+        "observation": "Trecho sobre planilha/estoque e formulário aparece em legendas; integração interna não foi auditada."
+      },
+      {
+        "start": 96,
+        "end": 114,
+        "observation": "Panorama de piscina/área comum e descrição comercial."
+      },
+      {
+        "start": 114,
+        "end": 142,
+        "observation": "Troca entre masterplan, lote, quadras e galerias de áreas comuns."
+      }
+    ],
+    "application": "Integrar masterplan, ficha, panorama e área comum em uma jornada. Legendas visíveis não substituem áudio integral nem prova de integração.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "036f3acc11673fca3c24450ce68e6736b792f59cc7794709dea8b9d9e8ece6b1",
+    "bytes": 12824494
+  },
+  {
+    "id": "V12",
+    "file": "referencias/originais/V12.mp4",
+    "duration": 35.903333,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 18,
+    "audio": true,
+    "title": "Layout vivo e disponibilidade",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.35.49.mp4",
+    "sheet": "referencias/contatos/V12.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 12,
+        "observation": "Contraste promocional entre PDFs estáticos e layout interativo."
+      },
+      {
+        "start": 12,
+        "end": 28,
+        "observation": "Masterplan seleciona unidades, muda perspectiva e mostra status."
+      },
+      {
+        "start": 28,
+        "end": 36,
+        "observation": "Tela de projetos como prova comercial; dados não pertencem ao Terrenos."
+      }
+    ],
+    "application": "Disponibilidade como utilidade central; PDF permanece material complementar. Não copiar a retórica/identidade do fornecedor.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "7645f76de3ebd5c019df3834c3232995f612f27211035f64193c414adc43e208",
+    "bytes": 3838082
+  },
+  {
+    "id": "V13",
+    "file": "referencias/originais/V13.mp4",
+    "duration": 13.875011,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 7,
+    "audio": true,
+    "title": "Site 3D e planta isolada",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.35.55.mp4",
+    "sheet": "referencias/contatos/V13.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 8,
+        "observation": "Site 3D em notebook com câmera aproximando maquete."
+      },
+      {
+        "start": 8,
+        "end": 14,
+        "observation": "Planta/unidade isolada em fundo escuro; mudança entre conjunto e detalhe."
+      }
+    ],
+    "application": "Passagem de empreendimento para unidade/planta, sem perder seleção ou escala.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "e5a7a8fef13d3892fe5547f5286538b67ac2aacbb29c3d5e2692576d03e1c78d",
+    "bytes": 1664076
+  },
+  {
+    "id": "V14",
+    "file": "referencias/originais/V14.mp4",
+    "duration": 31.401667,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 16,
+    "audio": true,
+    "title": "Editorial imobiliário minimalista",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.36.04.mp4",
+    "sheet": "referencias/contatos/V14.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 10,
+        "observation": "Site branco/editorial, grandes títulos e composição arquitetônica."
+      },
+      {
+        "start": 10,
+        "end": 22,
+        "observation": "Alternância de implantação, espaços e fotos com respiro."
+      },
+      {
+        "start": 22,
+        "end": 31,
+        "observation": "Planta, detalhes de materiais e tipografia; filmagem de tela não prova scroll técnico."
+      }
+    ],
+    "application": "Respiro editorial, tipografia e alternância de densidade. Não transformar clean em conteúdo ausente.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "c6f9bf3ab26c0c4d16b03f59af61b4b16174596cd7e1aa8a134d0b16a74ec6a8",
+    "bytes": 3286816
+  },
+  {
+    "id": "V15",
+    "file": "referencias/originais/V15.mp4",
+    "duration": 12.918333,
+    "width": 464,
+    "height": 832,
+    "frames_sampled": 6,
+    "audio": true,
+    "title": "Terreno para construção",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.36.09.mp4",
+    "sheet": "referencias/contatos/V15.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 4,
+        "observation": "Lote demarcado em perspectiva."
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "observation": "Casa e conjunto residencial como transformação/visualização."
+      },
+      {
+        "start": 8,
+        "end": 13,
+        "observation": "Interior e terraço. A continuidade é cinematográfica; mecanismo técnico não verificável."
+      }
+    ],
+    "application": "Terreno vazio → cenário construtivo no mesmo lote. Validar footprint; cenário conceitual não é aprovação urbanística.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "8b97d7bd48142b61cb7f4604e56dd5fb24fea07d59c2b92880234d9e8a65f278",
+    "bytes": 1585941
+  },
+  {
+    "id": "V16",
+    "file": "referencias/originais/V16.mp4",
+    "duration": 28.428333,
+    "width": 832,
+    "height": 464,
+    "frames_sampled": 14,
+    "audio": true,
+    "title": "Paisagem e composição cinematográfica",
+    "source_original": "WhatsApp Video 2026-12-03 at 13.36.15.mp4",
+    "sheet": "referencias/contatos/V16.jpg",
+    "segments": [
+      {
+        "start": 0,
+        "end": 6,
+        "observation": "Layout escuro THE NIGHT SHIFT com paisagem em quadro e títulos."
+      },
+      {
+        "start": 6,
+        "end": 18,
+        "observation": "Paisagem full-bleed de água/montanhas/casas, títulos MIDNIGHT SUN/INTO THE SOUND."
+      },
+      {
+        "start": 18,
+        "end": 24,
+        "observation": "Retorno a layout editorial escuro com mídia menor."
+      },
+      {
+        "start": 24,
+        "end": 29,
+        "observation": "Retoma paisagem de tela ampla. Não inferir tecnologia ou controle de scroll pela gravação."
+      }
+    ],
+    "application": "Hero espacial com paisagem e transição de composição; manter texto HTML legível e variação mobile.",
+    "analysis_method": "visual sampling every 2 seconds; audio not transcribed",
+    "sha256": "f645ed9deb7c6f4a0cb874458707ecb3e2945bb29880843c80cd4f1473f4f062",
+    "bytes": 2938540
+  }
+]
