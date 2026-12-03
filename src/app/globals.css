@@ -1383,3 +1383,12 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
     display: none;
   }
 }
+
+/* Antes da hidratação o texto da primeira cena já aparece: o LCP não espera o JavaScript
+   nem a montagem do 3D, que ocupa a thread principal logo depois. Ao hidratar, a mesma
+   confirmação (has-experience + is-active) chega no mesmo commit, sem piscar. */
+.js:not(.has-experience) .scene[data-scene='territory'] .scene-inner,
+.js:not(.has-experience) .scene[data-scene='territory'] .reveal {
+  opacity: 1;
+  transform: none;
+}
