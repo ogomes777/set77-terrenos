@@ -116,7 +116,7 @@ export default async function LotPage({ params }: Props) {
               </ul>
             )}
             <p className="note">
-              Recuos de {plan.site.setbackRule.front} m, {plan.site.setbackRule.side} m e {plan.site.setbackRule.back} m são demonstrativos. {plan.site.setbackRule.note}
+              Recuos: {plan.site.setbackRule.front} m (frente), {plan.site.setbackRule.side} m (laterais) e {plan.site.setbackRule.back} m (fundos). {plan.site.setbackRule.note}
             </p>
             <div className="map2d" style={{ width: '100%', marginTop: 24 }}>
               <MasterplanSvg plan={plan} selectedId={lot.id} compact title={`Localização de ${lotTitle(lot)} no ${plan.development.title}`} />

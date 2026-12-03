@@ -72,17 +72,36 @@ async function sceneSet(browser, label, ctxOpts) {
   const ctx = await browser.newContext(ctxOpts);
   const page = await ctx.newPage();
   watch(page, label);
+  // LCP e CLS de laboratório (registrados antes dos scripts da página)
+  await page.addInitScript(() => {
+    const v = (window.__vitals = { lcp: 0, cls: 0 });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) v.lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) v.cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+  });
   const t0 = Date.now();
   await page.goto(`${BASE}/?qa&q=${Q}`, { waitUntil: 'load' });
   const spatial = await ready(page);
   const readyMs = Date.now() - t0;
+  const lcpMs = await page.evaluate(() => Math.round(window.__vitals.lcp));
+  const perScene = [];
   for (const [name, p] of SCENE_POINTS) {
     await goProgress(page, p);
     await shot(page, `${label}-${name}`);
+    const i = await page.evaluate(() => window.__TERRENOS_QA__?.info() ?? null);
+    perScene.push({ scene: name, calls: i?.calls ?? null, triangles: i?.triangles ?? null });
   }
+  const cls = await page.evaluate(() => +window.__vitals.cls.toFixed(4));
   const info = await page.evaluate(() => window.__TERRENOS_QA__?.info() ?? null);
   await ctx.close();
-  return { spatial, readyMs, info };
+  const calls = perScene.map((s) => s.calls).filter((c) => c != null);
+  return {
+    spatial,
+    readyMs,
+    webVitals: { lcpMs, cls, note: 'Laboratório local: servidor na mesma máquina, sem limitação de CPU/rede. CLS = soma dos layout-shift sem entrada recente, durante toda a rolagem da jornada.' },
+    perScene,
+    maxCalls: calls.length ? Math.max(...calls) : null,
+    info,
+  };
 }
 
 function stats(ft) {
@@ -234,7 +253,8 @@ if (ONLY.includes('fallback')) try {
   watch(page, 'fallback');
   await page.goto(`${BASE}/?nowebgl`);
   await ready(page);
-  await goProgress(page, 0.47, 600);
+  // sem ?qa não há progresso para conferir: espera a revelação do texto (0,8 s + até 0,18 s de atraso) assentar
+  await goProgress(page, 0.47, 1500);
   await shot(page, 'fallback-sem-webgl-masterplan');
   await ctx.close();
   const noJs = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
