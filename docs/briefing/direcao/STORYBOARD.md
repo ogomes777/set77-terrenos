@@ -25,4 +25,5 @@ Capturar pose e progresso atuais; animar até pose estável do masterplan; entre
 Spline de posição + alvo, com tangente e velocidade amortecidas; quaternion para orientação. Sem roll acrobático. Evitar easings que parem em toda seção. Ritmo: abertura lenta, deslocamento breve, pausa longa na escolha. Continuar/reverter não duplica animação nem perde seleção. Scroll rápido não atravessa geometria nem salta elementos essenciais.
 
 ## Outras vertentes
+Tabelas de cena próprias de natureza, industrial e grandes áreas: `DIRECAO_V0.2.md` (substitui o resumo abaixo).
 Natureza: revelar relevo, horizonte, acesso e implantação discreta. Industrial: leitura aérea, frente de acesso, conexão logística, cenário de ocupação demonstrativo. Grandes áreas: limites e escala territorial; mostrar unidade original e conversão apenas quando definida. Reutilizar controles; não fingir que todo terreno possui infraestrutura do condomínio.

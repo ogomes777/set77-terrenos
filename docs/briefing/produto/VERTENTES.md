@@ -9,3 +9,5 @@
 Não adicionar licenças, viabilidade, recursos hídricos ou potencial construtivo por inferência de imagem. Em demo, cenário de galpão/casa é conceitual. Em dados reais, mostrar fonte e revisão das informações relevantes. Alqueire não possui um único fator universal: manter unidade/região/fator documentados; sem isso, não converter.
 
 A landing pode abrir em quatro portas editoriais e iniciar a história da vertente escolhida, com retorno a “Todos os terrenos”. O condomínio é a primeira fatia de desenvolvimento; demais vertentes não desaparecem do escopo, mas não devem usar placeholders anunciados como produto concluído.
+
+**Correção de escopo (03/12/2026, devolutiva v0.1.0):** as quatro vertentes são experiências navegáveis próprias, cada uma com narrativa, terrenos selecionáveis, implantação, troca de cenário, exploração e atendimento com contexto. Nenhuma porta termina em “em estudo”. Caminhos, cenas e tipologias: `direcao/DIRECAO_V0.2.md`. Natureza e grandes áreas podem compartilhar tipologias com ênfases diferentes (paisagem × escala/organização). Condomínio evolui de maquete para a direção final.

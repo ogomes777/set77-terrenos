@@ -105,3 +105,26 @@ Receber (1) e (2): sem geometria e regras reais, qualquer refinamento visual con
 
 ### Etapas desta execução
 1. Escopo corrigido nos documentos → 2. direção e percursos das 4 vertentes → 3. assets procedurais → 4. as quatro experiências → 5. transições, interface e celular → 6. verificação funcional, visual e de desempenho → 7. v0.2.0 com evidências.
+
+### Etapas 1–2 — referências em movimento, escopo e direção (03/12/2026)
+- **Requisito:** devolutiva itens 1, 2, 3 e 9.
+- **Feito:**
+  - Os 16 vídeos foram amostrados inteiros a 1 qps (V11 a 0,5 qps).
+  - Oito transições foram vistas quadro a quadro, a 3–8 qps: V02 0–8 s, V03 0–14 s, V05 4–9 s, V06 13–25 s, V10 22–30 s, V13 5–11 s, V15 2–8 s e V16 2–7 s.
+  - Os cinco sites SET77 no ar foram rolados em 11 posições no desktop (1440×900) e no celular (iPhone 13), no Chromium headless com SwiftShader. Foram registrados HTTP, canvases, fontes e console.
+  - NutriStock continua respondendo **404 Not Found** no endereço histórico. Nada foi clicado nem enviado nos sites.
+- **Decisões:**
+  - A revelação de implantação passa a ter quatro tempos, seguindo V15: contorno → arame → volume → corte. É sempre o mesmo objeto.
+  - Isolar o terreno escolhido antes do corte (V13).
+  - Perímetro que cresce, nome do terreno no chão e medida que conta (V02), sempre com números do estudo.
+  - Rota de acesso desenhada (V02, V08).
+  - Pausa editorial em cartão uma única vez na natureza (V16).
+  - Composição própria para o celular (Solar).
+  - Núcleo: estudo de condomínio ou de terreno livre, jornada por vertente e kit de mundo por vertente, sem reescrever o que funciona.
+- **Arquivos:**
+  - `referencias/ANALISE_DE_MOVIMENTO_V0.2.md` (novo);
+  - `direcao/DIRECAO_V0.2.md` (novo: caminhos, cenas, câmera e tipologias das quatro vertentes);
+  - `produto/VERTENTES.md`, `direcao/STORYBOARD.md` e `referencias/COBERTURA_E_LIMITES.md` (escopo corrigido).
+- **Evidência:** as folhas e capturas ficam no scratchpad da sessão, porque são mídia de terceiros e não vão para o git. O tipo de cada observação está marcado no documento.
+- **Diferença visual que permanece:** ainda nenhuma. Esta etapa só define a direção.
+- **Próximo:** generalizar o núcleo (estudo, terrenos, jornadas, mundos) e construir as três novas experiências.
