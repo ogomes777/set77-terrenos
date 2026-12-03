@@ -42,9 +42,11 @@ function treeGeometry(detail: number) {
   };
   paint(canopy, new THREE.Color('#7F9466'), new THREE.Color('#3F4E38'), 0.8, 2.4);
   paint(trunk, new THREE.Color('#5E4A39'), new THREE.Color('#4A3B2E'), 0, 1);
-  const g = mergeGeometries([canopy.toNonIndexed(), trunk.toNonIndexed()])!;
-  canopy.dispose();
-  trunk.dispose();
+  // A copa (poliedro) já vem sem índice; só o tronco precisa ser convertido para a fusão.
+  const flat = (geo: THREE.BufferGeometry) => (geo.index ? geo.toNonIndexed() : geo);
+  const parts = [flat(canopy), flat(trunk)];
+  const g = mergeGeometries(parts)!;
+  for (const geo of new Set([canopy, trunk, ...parts])) geo.dispose();
   return g;
 }
 
