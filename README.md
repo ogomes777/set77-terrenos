@@ -21,7 +21,7 @@ npm start
 
 Abra http://localhost:3000. Desenvolvimento com recarga: `npm run dev`.
 
-Parâmetros úteis na URL: `?lote=e01-b07` (abre a ficha), `?nowebgl` (força o caminho sem 3D), `?q=static|balanced|full` (qualidade), `?motion=reduce`, `?qa` (expõe `window.__TERRENOS_QA__` para testes).
+Parâmetros úteis na URL: `?lote=e01-b07` (abre a ficha), `?nowebgl` (força o caminho sem 3D), `?q=static|balanced|full` (fixa o perfil de qualidade; sem `?q`, DPR e densidade se ajustam ao tempo de quadro medido), `?motion=reduce`, `?qa` (expõe `window.__TERRENOS_QA__` para testes).
 
 ## Verificar
 ```bash

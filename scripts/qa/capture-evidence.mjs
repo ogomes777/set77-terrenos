@@ -13,6 +13,8 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:3077';
 const VERSION = process.env.EVIDENCE_VERSION ?? 'v0.1.0';
 const OUT = path.resolve('qa/evidence', VERSION);
 const ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+// perfil fixo nas capturas (o que um desktop de 4 núcleos recebe); a adaptação fica medida em 'cycles'
+const Q = process.env.EVIDENCE_QUALITY ?? 'balanced';
 const ONLY = (process.env.ONLY ?? 'desktop,mobile,states,cycles,video,fallback').split(',');
 const SCENE_POINTS = [
   ['01-territorio', 0.03],
@@ -71,7 +73,7 @@ async function sceneSet(browser, label, ctxOpts) {
   const page = await ctx.newPage();
   watch(page, label);
   const t0 = Date.now();
-  await page.goto(`${BASE}/?qa`, { waitUntil: 'load' });
+  await page.goto(`${BASE}/?qa&q=${Q}`, { waitUntil: 'load' });
   const spatial = await ready(page);
   const readyMs = Date.now() - t0;
   for (const [name, p] of SCENE_POINTS) {
@@ -120,6 +122,7 @@ const report = {
     memoryGB: +(os.totalmem() / 2 ** 30).toFixed(1),
     note: 'Medições em renderização por software NÃO representam desempenho em GPU real (celular intermediário ou desktop). Servem para comparar versões nas mesmas condições.',
     base: BASE,
+    sceneQuality: `?q=${Q} (perfil fixo; sem adaptação) — exceto 'cycles', que roda adaptativo`,
   },
 };
 
@@ -130,7 +133,7 @@ if (ONLY.includes('states')) try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   watch(page, 'states');
-  await page.goto(`${BASE}/?qa`);
+  await page.goto(`${BASE}/?qa&q=${Q}`);
   await ready(page);
   await goProgress(page, 0.59);
   await page.evaluate(() => window.__TERRENOS_QA__.store.setState({ selectedLotId: 'e01-b07', detailOpen: true }));
@@ -193,7 +196,7 @@ if (ONLY.includes('cycles')) try {
     page.evaluate(() => {
       const i = window.__TERRENOS_QA__?.info() ?? {};
       const m = performance.memory;
-      return { geometries: i.geometries, textures: i.textures, programs: i.programs, heapMB: m ? +(m.usedJSHeapSize / 2 ** 20).toFixed(1) : null };
+      return { quality: i.quality, dpr: i.dpr, geometries: i.geometries, textures: i.textures, programs: i.programs, heapMB: m ? +(m.usedJSHeapSize / 2 ** 20).toFixed(1) : null };
     });
   const samples = [{ cycle: 0, ...(await snap()) }];
   for (let c = 1; c <= 3; c++) {
@@ -203,7 +206,7 @@ if (ONLY.includes('cycles')) try {
     await page.waitForTimeout(800);
     samples.push({ cycle: c, ...(await snap()) });
   }
-  report.cycles = { samples, note: 'heap = performance.memory (Chromium, memória precisa) após window.gc() exposto por --js-flags=--expose-gc.' };
+  report.cycles = { samples, note: 'Sem ?q: qualidade adaptativa ligada (quality/dpr mostram o ajuste ao tempo de quadro medido). heap = performance.memory (Chromium, memória precisa) após window.gc() exposto por --js-flags=--expose-gc.' };
   await ctx.close();
 } catch (e) {
   fail('cycles', e);
@@ -235,7 +238,7 @@ if (ONLY.includes('video')) try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: vdir, size: { width: 1280, height: 720 } } });
   const page = await ctx.newPage();
   watch(page, 'video');
-  await page.goto(`${BASE}/?qa`);
+  await page.goto(`${BASE}/?qa&q=${Q}`);
   await ready(page);
   await page.waitForTimeout(1500);
   // ida (0 → 1) e volta (1 → 0) em rolagem contínua; o diretor amortece o progresso

@@ -85,6 +85,7 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
           getProgress: api.getProgress,
           poiLayer: poiRef.current,
           quality: pickQuality(params),
+          adaptive: !params.has('q'),
           qa,
           signal: ac.signal,
           onFirstFrame: () => {

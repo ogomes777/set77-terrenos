@@ -27,6 +27,8 @@ export interface RuntimeOptions {
   getProgress: () => number;
   poiLayer: HTMLElement | null;
   quality: QualityTier;
+  /** Ajuste automático de DPR/densidade por tempo de quadro medido (desligado quando o perfil é fixado com ?q=). */
+  adaptive?: boolean;
   onFirstFrame: () => void;
   qa?: boolean;
   signal?: AbortSignal;
@@ -358,7 +360,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   let measured = 0;
   let qualityNow: QualityTier = tier;
   const adaptQuality = () => {
-    if (frameTimes.length < 90) return;
+    if (frameTimes.length < 60) return;
     const sorted = [...frameTimes].sort((a, b) => a - b);
     const med = sorted[Math.floor(sorted.length / 2)];
     frameTimes.length = 0;
@@ -378,6 +380,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   let raf = 0;
   let last = performance.now();
   let lastRender = 0;
+  let renderedPrevTick = false;
   let firstFrame = false;
   let growth = 0;
   let cut = 0;
@@ -621,15 +624,18 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       lastShift.fov = camera.fov;
       sky.mesh.position.copy(camera.position);
       renderer.render(scene, camera);
-      if (lastRender && now - lastRender < 250) frameTimes.push(now - lastRender);
+      // intervalo só entre quadros desenhados em ticks consecutivos: pausas do render sob demanda
+      // não contam, mas quadros lentos de verdade (> 250 ms) contam — são os que pedem menos DPR
+      if (renderedPrevTick && lastRender) frameTimes.push(Math.min(2000, now - lastRender));
+      renderedPrevTick = true;
       lastRender = now;
       dirty = false;
       if (!firstFrame) {
         firstFrame = true;
         o.onFirstFrame();
       }
-      if (measured < 4) adaptQuality();
-    }
+      if (o.adaptive !== false && measured < 4) adaptQuality();
+    } else renderedPrevTick = false;
   };
 
   // shaders compilados antes do primeiro quadro visível
