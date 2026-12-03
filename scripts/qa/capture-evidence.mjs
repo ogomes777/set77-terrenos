@@ -91,6 +91,15 @@ async function dirSize(dir) {
 }
 
 await mkdir(OUT, { recursive: true });
+// com ONLY, refaz só as partes pedidas e preserva as demais medições já registradas
+let previous = null;
+if (process.env.ONLY) {
+  try {
+    previous = JSON.parse(await readFile(path.join(OUT, 'metrics.json'), 'utf8'));
+  } catch {
+    previous = null;
+  }
+}
 // memória precisa e GC exposto só para a medição de ciclos
 const browser = await chromium.launch({ args: [...ARGS, '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const report = {
@@ -265,5 +274,12 @@ try {
   report.bundleError = String(e);
 }
 report.console = consoleLog;
+if (previous) {
+  const redone = new Set(ONLY);
+  for (const [k, v] of Object.entries(previous)) if (!(k in report)) report[k] = v;
+  report.console = [...(previous.console ?? []).filter((c) => !redone.has(c.label.split('-')[0]) && !redone.has(c.label)), ...consoleLog];
+  report.partialRecapture = { sections: ONLY, at: report.capturedAt };
+  report.capturedAt = previous.capturedAt;
+}
 await writeFile(path.join(OUT, 'metrics.json'), JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ out: OUT, console: consoleLog.length, desktop: report.desktop?.readyMs, mobile: report.mobile?.readyMs }, null, 2));
