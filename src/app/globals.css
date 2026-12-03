@@ -1354,3 +1354,13 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
 .js .scene .eyebrow {
   color: var(--ink);
 }
+/* o campo de contraste é decorativo: nunca pode alargar o layout (no Chrome móvel isso
+   expandia a viewport de layout para ~441 px na conversa, que fica em fluxo normal) */
+@media (max-width: 899px) {
+  .copy::before {
+    inset: -40px -16px -50px -40px;
+  }
+}
+.journey {
+  overflow-x: clip;
+}

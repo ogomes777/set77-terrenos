@@ -227,14 +227,18 @@ test.describe('sem WebGL e sem JavaScript', () => {
 test.describe('responsivo', () => {
   for (const [w, h] of [[360, 800], [390, 844], [768, 1024], [1440, 900], [1920, 1080]] as const) {
     test(`sem rolagem horizontal em ${w}×${h} @mobile`, async ({ browser }) => {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+      // emulação móvel abaixo de 900 px: no Chrome móvel um transbordo alarga a viewport de layout
+      // (innerWidth > largura do aparelho) em vez de criar rolagem — os dois sinais são conferidos
+      const mobile = w < 900;
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
       const page = await ctx.newPage();
       await page.goto('/?nowebgl');
       for (const p of [0, 0.3, 0.5, 0.7, 1]) {
         await scrollToProgress(page, p);
         await page.waitForTimeout(150);
-        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        expect(over, `progresso ${p}`).toBeLessThanOrEqual(0);
+        const m = await page.evaluate(() => ({ inner: window.innerWidth, scroll: document.documentElement.scrollWidth }));
+        expect(m.inner, `viewport de layout no progresso ${p}`).toBe(w);
+        expect(m.scroll - w, `transbordo no progresso ${p}`).toBeLessThanOrEqual(0);
       }
       await ctx.close();
     });
