@@ -10,8 +10,8 @@
   --amber-ink: #7a5a27;
   --line: rgba(23, 37, 31, 0.14);
   --focus: #1f5f8b;
-  --serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --sans: 'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: var(--font-serif), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --margin: clamp(20px, 4vw, 80px);
   --header-h: 64px;
   --radius: 14px;
