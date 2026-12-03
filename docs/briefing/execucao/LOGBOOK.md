@@ -11,7 +11,7 @@
 - Pendências / próximo passo:
 
 ## Estado atual
-Pacote e visualizador local entregues. Landing final, 3D autoral, disponibilidade, painel, API e integrações: não implementados neste pacote. Áudio integral e todos os frames individuais: não auditados; originais preservados para revisão. Nome público e dados reais: pendentes.
+Pacote e visualizador local entregues. Landing final, 3D autoral, disponibilidade, painel, API e integrações: não implementados neste pacote. (Atualização: a base local 0.1.0 foi implementada — ver a entrada de 03/12/2026 abaixo.) Áudio integral e todos os frames individuais: não auditados; originais preservados para revisão. Nome público e dados reais: pendentes.
 
 ---
 
@@ -42,8 +42,9 @@ Uma única geografia conceitual atravessada pela câmera: serra ao norte, vale a
 - **Desempenho:** render sob demanda, DPR/qualidade adaptativos, árvores e postes instanciados, sombras estáticas atualizadas ao assentar, perda de contexto WebGL tratada (mapa e lista seguem), descarte de GPU ao desmontar.
 
 ### Testes e evidências
-- `npm run typecheck`, `npm test` (Vitest: dados, filtros/busca, interesse, store, máquina, cenas, relevo) e `npm run build` (188 páginas estáticas).
-- E2E Playwright (`npm run test:e2e`) e `npm run qa:evidence` → `qa/evidence/v0.1.0/` (resultados registrados em `qa/evidence/v0.1.0/RELATORIO.md`).
+- `npm run typecheck` sem erros; `npm test` (Vitest: dados, filtros/busca, interesse, store, máquina, cenas, relevo) 24/24; `npm run build` com 188 páginas estáticas.
+- E2E Playwright (`npm run test:e2e`, desktop 1440×900 + Pixel 7): 20 testes. `npm run qa:evidence` → `qa/evidence/v0.1.0/` (capturas, vídeo de ida e volta, `metrics.json`). Resultados, condições e PASS/FAIL/PENDING em `qa/evidence/v0.1.0/RELATORIO.md`.
+- Console nas capturas: só avisos. O aviso `toNonIndexed()` vinha do nosso código (copa já sem índice) e foi removido; os demais são do driver por software (SwiftShader: `KHR_parallel_shader_compile`, `GPU stall due to ReadPixels`).
 - Inspeção visual feita sobre capturas reais (Chromium headless + SwiftShader). Problemas encontrados e corrigidos nesta rodada: texto rolando sob o cabeçalho e fora de sincronia; quadras/piscinas enterradas; POIs atrás do texto; névoa e véu do texto lavando a imagem; árvores esparsas nas serras com aspecto de “confete”; parede interna colada na câmera no interior; selo conceitual sobre o formulário.
 - Celular (390×844), segunda passada: cabeçalho compacto; grupos de lazer em 2 colunas; filtros de área só na lista; POIs fora do campo do texto também em retrato; na conversa (fluxo normal) o cabeçalho ganha fundo próprio e o selo conceitual sai de cima do formulário (o aviso passa para o texto da cena); lote em destaque desce no quadro para não ficar sob o cartão; contagens da legenda sem quebra.
 - **Bug real encontrado pelo E2E e corrigido:** o texto troca de cena pela rolagem bruta e a câmera pelo progresso amortecido; o runtime zerava o modo de construção ao ENTRAR em cada cena da câmera, desfazendo “Ver terreno vazio/Ver construção” clicado antes de a câmera chegar. Agora zera só ao SAIR de “imaginar”.
