@@ -111,6 +111,22 @@ if (process.env.ONLY) {
     previous = null;
   }
 }
+// Checagem prévia: um servidor iniciado antes do último build entrega HTML com chunks que não existem
+// mais, e cada seção esperaria o 3D até o tempo-limite. Falha cedo, com o motivo.
+{
+  const res = await fetch(`${BASE}/`).catch(() => null);
+  if (!res?.ok) {
+    console.error(`Servidor não respondeu em ${BASE}. Rode npm run build e depois npx next start -p 3077.`);
+    process.exit(1);
+  }
+  const chunks = [...new Set((await res.text()).match(/\/_next\/static\/[^"']+\.js/g) ?? [])];
+  const missing = [];
+  for (const c of chunks) if (!(await fetch(`${BASE}${c}`)).ok) missing.push(c);
+  if (missing.length) {
+    console.error(`O servidor em ${BASE} entrega ${missing.length} chunk(s) inexistente(s) (${missing[0]}…): build mais novo que o servidor. Reinicie o next start.`);
+    process.exit(1);
+  }
+}
 // memória precisa e GC exposto só para a medição de ciclos
 const browser = await chromium.launch({ args: [...ARGS, '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const report = {
