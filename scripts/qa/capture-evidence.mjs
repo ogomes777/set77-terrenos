@@ -124,7 +124,7 @@ if (ONLY.includes('states')) {
   await page.waitForTimeout(600);
   await shot(page, 'estado-lista-filtro-vazio');
   await page.getByTestId('empty-state').getByRole('button', { name: 'Limpar filtros' }).click();
-  await page.getByTestId('lot-browser').getByRole('button', { name: 'Disponível' }).click();
+  await page.getByTestId('lot-browser').getByRole('button', { name: 'Disponível', exact: true }).click();
   await page.waitForTimeout(1200);
   await shot(page, 'estado-lista-disponiveis');
   await page.keyboard.press('Escape');
