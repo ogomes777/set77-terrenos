@@ -56,6 +56,15 @@ async function goProgress(page, p, settle = 900) {
 }
 
 const shot = (page, name) => page.screenshot({ path: path.join(OUT, `${name}.jpg`), type: 'jpeg', quality: 80 });
+// espera por estado da jornada com polling por intervalo: em renderização por software contínua
+// (explorar em DSF 2) o requestAnimationFrame fica sem fôlego e esperas por visibilidade expiram
+const journeyIs = (page, j) =>
+  page.waitForFunction((j) => document.querySelector('.stage')?.getAttribute('data-journey') === j, j, { timeout: 90000, polling: 300 });
+const errors = [];
+const fail = (section, e) => {
+  errors.push({ section, error: String(e?.message ?? e).split('\n')[0].slice(0, 300) });
+  console.error(`[${section}] falhou:`, e?.message ?? e);
+};
 
 async function sceneSet(browser, label, ctxOpts) {
   const ctx = await browser.newContext(ctxOpts);
@@ -114,10 +123,10 @@ const report = {
   },
 };
 
-if (ONLY.includes('desktop')) report.desktop = await sceneSet(browser, 'desktop-1440', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-if (ONLY.includes('mobile')) report.mobile = await sceneSet(browser, 'mobile-390', { ...devices['iPhone 13'], defaultBrowserType: undefined });
+if (ONLY.includes('desktop')) try { report.desktop = await sceneSet(browser, 'desktop-1440', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }); } catch (e) { fail('desktop', e); }
+if (ONLY.includes('mobile')) try { report.mobile = await sceneSet(browser, 'mobile-390', { ...devices['iPhone 13'], defaultBrowserType: undefined }); } catch (e) { fail('mobile', e); }
 
-if (ONLY.includes('states')) {
+if (ONLY.includes('states')) try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const page = await ctx.newPage();
   watch(page, 'states');
@@ -139,21 +148,21 @@ if (ONLY.includes('states')) {
   await page.keyboard.press('Escape');
   await goProgress(page, 0.47);
   await page.locator('section[data-scene="masterplan"].is-active').getByRole('button', { name: 'Explorar livremente' }).click();
-  await page.waitForSelector('.stage[data-journey="explore"]', { timeout: 30000 });
+  await journeyIs(page, 'explore');
   await page.waitForTimeout(1500);
   await shot(page, 'estado-explorar');
   await page.getByRole('button', { name: 'Voltar à jornada' }).click();
-  await page.waitForSelector('.stage[data-journey="cinematic"]', { timeout: 30000 });
+  await journeyIs(page, 'cinematic');
   await goProgress(page, 0.86);
   await page.getByRole('button', { name: 'Fazer o tour da casa' }).click();
-  await page.waitForSelector('.stage[data-journey="tour"]', { timeout: 30000 });
+  await journeyIs(page, 'tour');
   for (let i = 0; i < 4; i++) {
     await page.waitForTimeout(2200);
     await shot(page, `estado-tour-${i + 1}`);
     await page.getByRole('button', { name: 'Próximo ambiente' }).click();
   }
   await page.getByRole('button', { name: 'Sair do tour' }).click();
-  await page.waitForSelector('.stage[data-journey="cinematic"]', { timeout: 30000 });
+  await journeyIs(page, 'cinematic');
   await page.evaluate(() => window.__TERRENOS_QA__.store.setState({ timeOfDay: 'night' }));
   await goProgress(page, 0.775, 2600);
   await shot(page, 'estado-noite');
@@ -169,9 +178,11 @@ if (ONLY.includes('states')) {
   await shot(page, 'estado-interesse-preparado');
   report.states = { info: await page.evaluate(() => window.__TERRENOS_QA__?.info() ?? null) };
   await ctx.close();
+} catch (e) {
+  fail('states', e);
 }
 
-if (ONLY.includes('cycles')) {
+if (ONLY.includes('cycles')) try {
   // três ciclos completos de ida e volta: procura acúmulo de geometria/textura/heap (PERFORMANCE_E_ACESSIBILIDADE.md)
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -194,9 +205,11 @@ if (ONLY.includes('cycles')) {
   }
   report.cycles = { samples, note: 'heap = performance.memory (Chromium, memória precisa) após window.gc() exposto por --js-flags=--expose-gc.' };
   await ctx.close();
+} catch (e) {
+  fail('cycles', e);
 }
 
-if (ONLY.includes('fallback')) {
+if (ONLY.includes('fallback')) try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   watch(page, 'fallback');
@@ -212,9 +225,11 @@ if (ONLY.includes('fallback')) {
   await p2.goto(`${BASE}/empreendimentos/estudo-01/lotes/e01-b07`);
   await shot(p2, 'fallback-sem-javascript-ficha-estatica');
   await noJs.close();
+} catch (e) {
+  fail('fallback', e);
 }
 
-if (ONLY.includes('video')) {
+if (ONLY.includes('video')) try {
   const vdir = path.join(OUT, 'video-tmp');
   await rm(vdir, { recursive: true, force: true });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: vdir, size: { width: 1280, height: 720 } } });
@@ -244,6 +259,8 @@ if (ONLY.includes('video')) {
   await ctx.close();
   if (v) await v.saveAs(path.join(OUT, 'jornada-ida-e-volta.webm'));
   await rm(vdir, { recursive: true, force: true });
+} catch (e) {
+  fail('video', e);
 }
 
 await browser.close();
@@ -274,6 +291,7 @@ try {
   report.bundleError = String(e);
 }
 report.console = consoleLog;
+report.errors = errors;
 if (previous) {
   const redone = new Set(ONLY);
   for (const [k, v] of Object.entries(previous)) if (!(k in report)) report[k] = v;
@@ -282,4 +300,5 @@ if (previous) {
   report.capturedAt = previous.capturedAt;
 }
 await writeFile(path.join(OUT, 'metrics.json'), JSON.stringify(report, null, 2));
+if (errors.length) process.exitCode = 1;
 console.log(JSON.stringify({ out: OUT, console: consoleLog.length, desktop: report.desktop?.readyMs, mobile: report.mobile?.readyMs }, null, 2));
