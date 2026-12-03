@@ -1327,3 +1327,30 @@ html.is-flow .concept-flag {
 .nowrap {
   white-space: nowrap;
 }
+/* desktop: lazer em duas colunas para a ação "explorar" caber acima do selo em 1440×900 */
+@media (min-width: 900px) {
+  .scene[data-scene='daily-life'] .copy {
+    max-width: 620px;
+  }
+  .groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+    max-width: 600px;
+  }
+  .groups li {
+    padding: 8px 0;
+    font-size: 14.5px;
+  }
+}
+/* na conversa o rótulo do capítulo atual ficaria sobre o formulário: só o ponto permanece */
+html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) span {
+  opacity: 0;
+}
+/* rótulos pequenos sobre a cena: halo de papel local (sem véu) para não sumirem sobre árvores */
+.js .scene .eyebrow,
+.js .scene .note {
+  text-shadow: 0 0 2px rgba(243, 240, 233, 0.95), 0 0 10px rgba(243, 240, 233, 0.9);
+}
+.js .scene .eyebrow {
+  color: var(--ink);
+}
