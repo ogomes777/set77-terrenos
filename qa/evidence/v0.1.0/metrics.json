@@ -1,0 +1,361 @@
+{
+  "version": "v0.1.0",
+  "capturedAt": "2026-12-03T22:02:05.577Z",
+  "conditions": {
+    "renderer": "Chromium headless + SwiftShader (WebGL por software, sem GPU)",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz × 4 vCPU",
+    "memoryGB": 15.7,
+    "note": "Medições em renderização por software NÃO representam desempenho em GPU real (celular intermediário ou desktop). Servem para comparar versões nas mesmas condições.",
+    "base": "http://localhost:3077",
+    "sceneQuality": "?q=balanced (perfil fixo; sem adaptação) — exceto 'cycles', que roda adaptativo"
+  },
+  "desktop": {
+    "spatial": "ready",
+    "readyMs": 8393,
+    "webVitals": {
+      "lcpMs": 88,
+      "cls": 0.0004,
+      "note": "Laboratório local: servidor na mesma máquina, sem limitação de CPU/rede. CLS = soma dos layout-shift sem entrada recente, durante toda a rolagem da jornada."
+    },
+    "perScene": [
+      {
+        "scene": "01-territorio",
+        "calls": 75,
+        "triangles": 307244
+      },
+      {
+        "scene": "02-chegada",
+        "calls": 56,
+        "triangles": 305680
+      },
+      {
+        "scene": "03-cotidiano",
+        "calls": 58,
+        "triangles": 305684
+      },
+      {
+        "scene": "04-masterplan",
+        "calls": 75,
+        "triangles": 307244
+      },
+      {
+        "scene": "05-escolher",
+        "calls": 56,
+        "triangles": 306564
+      },
+      {
+        "scene": "06-imaginar-crescendo",
+        "calls": 34,
+        "triangles": 305160
+      },
+      {
+        "scene": "06-imaginar-casa",
+        "calls": 36,
+        "triangles": 305196
+      },
+      {
+        "scene": "07-entrar-corte",
+        "calls": 34,
+        "triangles": 305160
+      },
+      {
+        "scene": "07-entrar-interior",
+        "calls": 33,
+        "triangles": 305148
+      },
+      {
+        "scene": "08-conversar",
+        "calls": 65,
+        "triangles": 307680
+      }
+    ],
+    "maxCalls": 75,
+    "info": {
+      "calls": 65,
+      "triangles": 307680,
+      "geometries": 88,
+      "textures": 10,
+      "programs": 15,
+      "dpr": 1.5,
+      "quality": "balanced",
+      "trees": {
+        "near": 885,
+        "far": 1035
+      },
+      "lots": 179,
+      "progress": 0.9847426350651702,
+      "construction": 1,
+      "owner": "director",
+      "orbitEnabled": false
+    },
+    "frameStats": {
+      "samples": 248,
+      "medianMs": 1066.7,
+      "p95Ms": 1333.3,
+      "approxFpsMedian": 0.9
+    }
+  },
+  "mobile": {
+    "spatial": "ready",
+    "readyMs": 4059,
+    "webVitals": {
+      "lcpMs": 80,
+      "cls": 0.0001,
+      "note": "Laboratório local: servidor na mesma máquina, sem limitação de CPU/rede. CLS = soma dos layout-shift sem entrada recente, durante toda a rolagem da jornada."
+    },
+    "perScene": [
+      {
+        "scene": "01-territorio",
+        "calls": 75,
+        "triangles": 307244
+      },
+      {
+        "scene": "02-chegada",
+        "calls": 38,
+        "triangles": 304550
+      },
+      {
+        "scene": "03-cotidiano",
+        "calls": 58,
+        "triangles": 305684
+      },
+      {
+        "scene": "04-masterplan",
+        "calls": 75,
+        "triangles": 307244
+      },
+      {
+        "scene": "05-escolher",
+        "calls": 54,
+        "triangles": 306432
+      },
+      {
+        "scene": "06-imaginar-crescendo",
+        "calls": 34,
+        "triangles": 305160
+      },
+      {
+        "scene": "06-imaginar-casa",
+        "calls": 36,
+        "triangles": 305196
+      },
+      {
+        "scene": "07-entrar-corte",
+        "calls": 34,
+        "triangles": 305160
+      },
+      {
+        "scene": "07-entrar-interior",
+        "calls": 33,
+        "triangles": 305148
+      },
+      {
+        "scene": "08-conversar",
+        "calls": 88,
+        "triangles": 308348
+      }
+    ],
+    "maxCalls": 88,
+    "info": {
+      "calls": 88,
+      "triangles": 308348,
+      "geometries": 88,
+      "textures": 10,
+      "programs": 15,
+      "dpr": 1.5,
+      "quality": "balanced",
+      "trees": {
+        "near": 885,
+        "far": 1035
+      },
+      "lots": 179,
+      "progress": 0.9849548175245462,
+      "construction": 1,
+      "owner": "director",
+      "orbitEnabled": false
+    },
+    "frameStats": {
+      "samples": 268,
+      "medianMs": 283.3,
+      "p95Ms": 383.3,
+      "approxFpsMedian": 3.5
+    }
+  },
+  "states": {
+    "info": {
+      "calls": 36,
+      "triangles": 305196,
+      "geometries": 88,
+      "textures": 11,
+      "programs": 15,
+      "dpr": 1.5,
+      "quality": "balanced",
+      "trees": {
+        "near": 885,
+        "far": 1035
+      },
+      "lots": 179,
+      "progress": 0.775000001110188,
+      "construction": 1,
+      "owner": "director",
+      "orbitEnabled": false
+    },
+    "frameStats": {
+      "samples": 407,
+      "medianMs": 1183.3,
+      "p95Ms": 1583.3,
+      "approxFpsMedian": 0.8
+    }
+  },
+  "cycles": {
+    "samples": [
+      {
+        "cycle": 0,
+        "quality": "balanced",
+        "dpr": 1,
+        "geometries": 75,
+        "textures": 10,
+        "programs": 15,
+        "heapMB": 21.2
+      },
+      {
+        "cycle": 1,
+        "quality": "static",
+        "dpr": 1,
+        "geometries": 88,
+        "textures": 10,
+        "programs": 15,
+        "heapMB": 17.4
+      },
+      {
+        "cycle": 2,
+        "quality": "static",
+        "dpr": 1,
+        "geometries": 88,
+        "textures": 10,
+        "programs": 15,
+        "heapMB": 17.6
+      },
+      {
+        "cycle": 3,
+        "quality": "static",
+        "dpr": 1,
+        "geometries": 88,
+        "textures": 10,
+        "programs": 15,
+        "heapMB": 17.7
+      }
+    ],
+    "note": "Sem ?q: qualidade adaptativa ligada (quality/dpr mostram o ajuste ao tempo de quadro medido). heap = performance.memory (Chromium, memória precisa) após window.gc() exposto por --js-flags=--expose-gc."
+  },
+  "video": {
+    "info": {
+      "calls": 75,
+      "triangles": 307244,
+      "geometries": 88,
+      "textures": 10,
+      "programs": 15,
+      "dpr": 1,
+      "quality": "balanced",
+      "trees": {
+        "near": 885,
+        "far": 1035
+      },
+      "lots": 179,
+      "progress": 0.006188968477240622,
+      "construction": 0,
+      "owner": "director",
+      "orbitEnabled": false
+    },
+    "frameStats": {
+      "samples": 332,
+      "medianMs": 450,
+      "p95Ms": 566.7,
+      "approxFpsMedian": 2.2
+    }
+  },
+  "bundle": {
+    "nextStaticBytes": 1561412,
+    "largestChunks": [
+      {
+        "f": "1rlugmwioz6xz.js",
+        "b": 644078
+      },
+      {
+        "f": "3f59deov-4q1z.js",
+        "b": 229533
+      },
+      {
+        "f": "1krvdf7in_1tj.js",
+        "b": 192147
+      },
+      {
+        "f": "2kditb2q_1a8m.js",
+        "b": 170912
+      },
+      {
+        "f": "0cz1d0mv5g_q7.js",
+        "b": 112594
+      },
+      {
+        "f": "2mq-pu4_mzyzw.js",
+        "b": 28724
+      }
+    ],
+    "initialScripts": 11,
+    "initialJsGzipBytes": 221041,
+    "largestLazyChunk": {
+      "f": "1rlugmwioz6xz.js",
+      "bytes": 644078,
+      "gzipBytes": 166287
+    }
+  },
+  "console": [
+    {
+      "label": "desktop-1440",
+      "type": "warning",
+      "text": "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    },
+    {
+      "label": "desktop-1440",
+      "type": "warning",
+      "text": "[.WebGL-0x1ccc00ee1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "label": "desktop-1440",
+      "type": "warning",
+      "text": "[.WebGL-0x1ccc00ee1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "label": "desktop-1440",
+      "type": "warning",
+      "text": "[.WebGL-0x1ccc00ee1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "label": "desktop-1440",
+      "type": "warning",
+      "text": "[.WebGL-0x1ccc00ee1400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+    },
+    {
+      "label": "mobile-390",
+      "type": "warning",
+      "text": "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    },
+    {
+      "label": "states",
+      "type": "warning",
+      "text": "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    },
+    {
+      "label": "cycles",
+      "type": "warning",
+      "text": "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    },
+    {
+      "label": "video",
+      "type": "warning",
+      "text": "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    }
+  ],
+  "errors": []
+}
