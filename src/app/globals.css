@@ -1364,3 +1364,22 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
 .journey {
   overflow-x: clip;
 }
+/* celular: o texto fixo de cada cena precisa caber na tela (não há rolagem dentro da camada fixa).
+   Em "imaginar", o resumo aparece só no cenário escolhido; em telas baixas o texto de apoio sai
+   (o aviso de recuos demonstrativos continua) */
+@media (max-width: 899px) {
+  .scenarios {
+    margin-top: 16px;
+  }
+  .scenario {
+    padding: 10px 12px;
+  }
+  .scenario:not(:has(input:checked)) span > span {
+    display: none;
+  }
+}
+@media (max-width: 899px) and (max-height: 760px) {
+  .scene[data-scene='imagine'] .lede {
+    display: none;
+  }
+}

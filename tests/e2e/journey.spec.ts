@@ -244,6 +244,38 @@ test.describe('responsivo', () => {
     });
   }
 
+  test('texto de cada cena cabe acima do selo em celular baixo (390×664) @mobile', async ({ browser }) => {
+    // a camada de texto é fixa: o que passar da tela fica inalcançável
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await page.goto('/?qa');
+    expect(await waitSpatial(page)).toBe('ready');
+    const scenes = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('section[data-scene]')].map((el) => el.dataset.scene!).filter((id) => id !== 'conversation'),
+    );
+    for (const id of scenes) {
+      await page.locator(`section[data-scene="${id}"]`).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        window.scrollTo({ top: r.top + window.scrollY + r.height * 0.45, behavior: 'instant' as ScrollBehavior });
+      });
+      const active = page.locator(`section[data-scene="${id}"].is-active`);
+      await expect(active).toBeAttached();
+      await page.waitForTimeout(1000); // entrada (.reveal) termina antes da medida
+      const m = await active.evaluate((el) => {
+        const copy = el.querySelector('.copy')!;
+        let bottom = 0;
+        for (const c of copy.querySelectorAll('*')) {
+          const b = c.getBoundingClientRect();
+          if (b.height > 0 && getComputedStyle(c).display !== 'none') bottom = Math.max(bottom, b.bottom);
+        }
+        const flag = document.querySelector('.concept-flag')!.getBoundingClientRect();
+        return { bottom: Math.round(bottom), limit: Math.round(Math.min(window.innerHeight, flag.top)) };
+      });
+      expect(m.bottom, `cena ${id}`).toBeLessThanOrEqual(m.limit);
+    }
+    await ctx.close();
+  });
+
   test('toque seleciona lote pela lista no celular @mobile', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: /Lotes/ }).tap();
