@@ -1,3 +1,6 @@
+// Inspeção rápida durante o desenvolvimento (não substitui npm run qa:evidence).
+// Uso, com o servidor de produção na 3077: node scripts/qa/look.mjs <pasta-de-saída> [largura] [altura] [pontos, ex.: 0.03,0.47,0.985]
+// Salva um PNG por ponto da jornada e imprime renderer.info e avisos de console.
 import { chromium } from '@playwright/test';
 const out = process.argv[2];
 const w = Number(process.argv[3] || 1440), h = Number(process.argv[4] || 900);
