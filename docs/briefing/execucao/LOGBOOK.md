@@ -68,3 +68,40 @@ Uma única geografia conceitual atravessada pela câmera: serra ao norte, vale a
 
 ### Próximo passo material
 Receber (1) e (2): sem geometria e regras reais, qualquer refinamento visual continua sendo maquete conceitual. Em paralelo: aprovar o blockout (T09) com o diretor criativo usando as capturas desta versão.
+
+---
+
+## 03/12/2026 — Devolutiva consolidada sobre a v0.1.0 e escopo da v0.2.0
+**Fonte:** mensagem do usuário (devolutiva consolidada), com reenvio dos três ZIPs (SHA-256 conferido: idênticos aos já extraídos; nenhum arquivo do pacote falta — 16 vídeos e Zephyr presentes em `referencias/originais/`, fora do git).
+**Estado declarado pelo usuário:** a v0.1.0 (commit `37630d6`, branch `claude/gracious-knuth-1jdnry`) foi publicada pelo usuário em https://set77-terrenos.vercel.app/ para avaliação. **Publicação não é aprovação estética, conclusão de escopo nem aceite final.** Esta execução não faz deploy (nenhum pedido de deploy nesta mensagem).
+
+### O que a devolutiva pede (resumo fiel)
+1. Estudar todo o material: 16 vídeos (aprofundar movimento e transições, quadro a quadro quando preciso), Zephyr, benchmarks SET77 em estado atual; separar vídeo assistido, quadros amostrados, código lido e comportamento testado.
+2. Benchmarks (Imobiliário, AURA, SimFly, Solar, Araras, NutriStock) como referência de execução, preservando identidade própria; não importar marcas, contatos ou conteúdo.
+3. **Quatro vertentes completas**, cada uma com narrativa própria e ao menos um cenário conceitual navegável:
+   - Condomínio: território → chegada → portaria → lazer → masterplan → quadra → lote → implantação → casa → interior → atendimento; conferir cada amenidade na geometria, no conteúdo e na experiência; refinar a maquete atual.
+   - Natureza e serras: paisagem → horizonte → acesso → terreno → relevo → ponto de implantação → construção → varanda/interior → vista → atendimento; chalé e casa de fazenda; sem ruas/quadras de condomínio.
+   - Áreas industriais: contexto territorial → acesso → frente → perímetro → implantação → galpão → circulação → visão geral → atendimento; hipóteses identificadas como conceituais.
+   - Grandes áreas: vista territorial → limites → setores → acesso → implantação principal → arquitetura → entorno → atendimento; mansão, casa de fazenda e organização de fazenda; o terreno é o protagonista; nada de produtividade, água, licenças ou potencial inferidos.
+4. Continuidade cinematográfica: enquadramento com intenção, luz dirigida, ritmo, transições motivadas, texto sincronizado, mesmo terreno do início ao fim, casa por fora = planta = interior.
+5. Acabamento: relevo, vegetação, arquitetura detalhada de perto, materiais, esquadrias, água, atmosfera; nada só para preencher.
+6. Interface: remover das páginas públicas “A pergunta desta vertente”, “Jornada prevista”, “O que precisa de fonte antes de publicar”; avisos conceituais claros e discretos.
+7. Funcionalidades preservadas e generalizadas (área industrial ou grande propriedade sem quadra/lote obrigatórios); contexto do interesse com vertente, área, ID, cenário e link; estado honesto de PDF, API, estoque, permissões e integrações.
+8. Desempenho como direção (progressivo, LOD, instâncias, descarte, pausa); fallback com imagens coerentes, não só fundo CSS; SwiftShader só para comparação.
+9. Execução em etapas com LOGBOOK a cada etapa.
+10. Evidências por vertente (capturas desktop/celular, vídeo do percurso, avanço e retorno, seleção, implantação, troca de cenário, exploração, atendimento, sem WebGL; início/meio/fim das transições de maior impacto) e relatório separando funcionalidade, qualidade visual, comparação, limites do ambiente, dependências e pendências.
+
+### Inventário curto (estado em `37630d6`)
+| Item | Estado |
+|---|---|
+| Núcleo de dados (fonte única, mesmo ID em mapa/lista/ficha/3D/URL), filtros, busca vazia, links diretos, comparar, favoritos, interesse demo, sem WebGL, sem JS, reduced-motion, exploração e tour com retorno | **Implementado** (condomínio) |
+| Condomínio 3D: relevo conceitual, vias, portaria, 14 amenidades, 179 lotes, 3 casas + 3 cenários, interior com corte, dia/noite | **Blockout procedural** (geometria simples, materiais lisos, árvores low-poly, céu em gradiente) |
+| Natureza e serras, industrial, grandes áreas | **Ausentes** como experiência: só página informativa “em estudo” com conteúdo de bastidor |
+| Modelo de dados para área sem quadra/lote, tipologias chalé/casa de fazenda/galpão/mansão/fazenda | **Ausente** (tipos assumem quadra/lote e casas de condomínio) |
+| Fallback visual além de fundo CSS | **Ausente** (há mapa SVG e informação) |
+| PDF da ficha, API, estoque real, permissões, integrações, canal comercial | **Ausentes** (fora da base; continuam PENDING) |
+| Viável com os recursos desta sessão | Geometria e materiais procedurais em código (three.js), céu físico e mapa de ambiente gerados em runtime, texturas geradas em canvas, posters renderizados da própria cena, dados demo determinísticos das 3 novas vertentes, captura real dos benchmarks pelo navegador |
+| Depende de arquivo/informação específica | Polígonos/topografia reais, masterplan oficial e regras, plantas das casas, estoque e responsável, marca/domínio/número comercial, fotos/drone licenciados, dados de zoneamento/infraestrutura industrial, área oficial e unidade regional das grandes áreas |
+
+### Etapas desta execução
+1. Escopo corrigido nos documentos → 2. direção e percursos das 4 vertentes → 3. assets procedurais → 4. as quatro experiências → 5. transições, interface e celular → 6. verificação funcional, visual e de desempenho → 7. v0.2.0 com evidências.
