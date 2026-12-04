@@ -1563,3 +1563,77 @@ html.js:not(.is-flat) .scene .tools .btn:not(.btn-primary):not([aria-pressed='tr
 html.js:not(.is-flat) .scene .tools .btn-quiet:not([aria-pressed='true']) {
   border-color: var(--line);
 }
+
+/* desktop baixo (notebook: 1280×720, 1366×768 e menos com a barra do navegador). A camada de texto é fixa,
+   então o que passar do selo fica fora de alcance; o texto aperta em degraus, sem mudar a ordem. */
+@media (min-width: 900px) and (max-height: 860px) {
+  .scene-inner {
+    padding-top: calc(var(--header-h) + clamp(16px, 4.5vh, 40px));
+  }
+  h1.display {
+    font-size: clamp(40px, min(5.5vw, 8vh), 88px);
+  }
+  h2.display {
+    font-size: clamp(34px, min(5vw, 7vh), 76px);
+  }
+  .lede {
+    margin-top: 14px;
+    font-size: 16.5px;
+    line-height: 1.5;
+  }
+  .doors,
+  .facts,
+  .groups,
+  .legend,
+  .scenarios {
+    margin-top: 16px;
+  }
+  .scene-inner .tools {
+    margin-top: 14px;
+  }
+  .featured {
+    margin-top: 12px;
+    padding: 9px 12px;
+  }
+  .facts strong {
+    font-size: 28px;
+  }
+  .concept-tag {
+    margin-top: 10px;
+  }
+  /* cenário em uma linha: nome e medida; a descrição sai */
+  .scenarios {
+    gap: 6px;
+  }
+  .scenario {
+    padding: 9px 14px;
+    gap: 10px;
+  }
+  .scenario span > span {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (max-height: 680px) {
+  .lede {
+    margin-top: 10px;
+    font-size: 15.5px;
+  }
+  .chip {
+    min-height: 36px;
+  }
+  .doors,
+  .facts,
+  .groups,
+  .legend,
+  .scenarios {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 900px) and (max-height: 620px) {
+  /* muito baixo: nas cenas com controles ou lista, o texto de apoio sai; título, controles e aviso ficam */
+  .scene:has(.featured) .lede,
+  .scene:has(.scenarios) .lede,
+  .scene:has(.groups) .lede {
+    display: none;
+  }
+}

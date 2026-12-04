@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { scrollToProgress, trackErrors, waitSpatial } from './helpers';
+import { sceneTextBottoms, scrollToProgress, trackErrors, waitSpatial } from './helpers';
 
 test.describe('jornada principal', () => {
   test('carrega, monta o 3D e não registra erros', async ({ page }) => {
@@ -248,6 +248,17 @@ test.describe('responsivo', () => {
       await ctx.close();
     });
   }
+
+  for (const [w, h] of [[1280, 650], [1366, 768]] as const)
+    test(`texto de cada cena cabe acima do selo em notebook baixo (${w}×${h})`, async ({ browser }) => {
+      // notebook com a barra do navegador: 1366×768 de tela vira ~1366×657 de janela
+      const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+      const page = await ctx.newPage();
+      await page.goto('/?qa&q=low');
+      expect(await waitSpatial(page)).toBe('ready');
+      for (const m of await sceneTextBottoms(page)) expect(m.bottom, `cena ${m.id}`).toBeLessThanOrEqual(m.limit);
+      await ctx.close();
+    });
 
   test('texto de cada cena cabe acima do selo em celular baixo (390×664) @mobile', async ({ browser }) => {
     // a camada de texto é fixa: o que passar da tela fica inalcançável

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { scrollToProgress, trackErrors, waitSpatial } from './helpers';
+import { sceneTextBottoms, scrollToProgress, trackErrors, waitSpatial } from './helpers';
 
 // Jornadas dos terrenos livres (natureza, industrial, grandes áreas): mesmo contrato do
 // condomínio — um ID por terreno em 3D, mapa 2D, lista, ficha e atendimento — sem quadra/lote.
@@ -196,6 +196,20 @@ for (const c of CASES) {
     });
   });
 }
+
+// notebook com a barra do navegador: 1366×768 de tela vira ~1366×657 de janela; 1280×650 é o mais baixo suportado
+test.describe('terrenos livres em notebook baixo', () => {
+  for (const c of CASES)
+    for (const [w, h] of [[1280, 650], [1366, 768]] as const)
+      test(`texto de cada cena cabe acima do selo em ${c.vertical} (${w}×${h})`, async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+        const page = await ctx.newPage();
+        await page.goto(`${c.path}?qa&q=low`);
+        expect(await waitSpatial(page)).toBe('ready');
+        for (const m of await sceneTextBottoms(page)) expect(m.bottom, `texto da cena ${m.id}`).toBeLessThanOrEqual(m.limit);
+        await ctx.close();
+      });
+});
 
 test.describe('terrenos livres no celular', () => {
   for (const c of CASES) {

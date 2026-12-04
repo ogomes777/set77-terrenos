@@ -129,6 +129,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   let copyScene = '';
   let copyReadAt = -1;
   let copyBottom = 0;
+  let copyRight = 0;
   let flagTop = Infinity;
   const poiEls = new Map<string, HTMLElement>();
   const collectPois = () => {
@@ -613,13 +614,16 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
 
     // marcadores (equipamentos, terrenos, referências): cenas próprias e explorar
     if (poiEls.size !== pois.length) collectPois();
-    // retrato: a faixa livre começa abaixo do texto da cena ativa e termina no selo (relido ao trocar de cena e a cada ~0,5 s)
+    // faixa livre medida no texto real da cena ativa (relido ao trocar de cena e a cada ~0,5 s):
+    // no retrato começa abaixo do texto e termina no selo; no desktop começa à direita da coluna do texto
     if (sceneNow !== copyScene || elapsed - copyReadAt > 0.5) {
       copyScene = sceneNow;
       copyReadAt = elapsed;
       const copy = document.querySelector<HTMLElement>(`section[data-scene="${sceneNow}"] .copy`);
       const flag = document.querySelector<HTMLElement>('.concept-flag');
-      copyBottom = copy ? copy.getBoundingClientRect().bottom : 0;
+      const cr = copy?.getBoundingClientRect();
+      copyBottom = cr ? cr.bottom : 0;
+      copyRight = cr ? cr.right : 0;
       flagTop = flag ? flag.getBoundingClientRect().top : Infinity;
     }
     const v = new THREE.Vector3();
@@ -641,7 +645,11 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       const wide = W >= 900 && W / H >= 1;
       // a etiqueta é desenhada acima do ponto (~50 px): a margem conta a altura dela
       const portraitTop = Math.max(H * 0.62, copyBottom + 60);
-      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > W * 0.46 && sx < W * 0.86 : sy > portraitTop && sy < flagTop - 8 && sx > 70 && sx < W - 150);
+      // desktop: o ponto fica à direita do texto; a margem conta o que a etiqueta ocupa à esquerda do ponto
+      // (bolinha de 34 px nos equipamentos; etiqueta centrada, ~180 px, nos terrenos). Em 1280 px a coluna do
+      // texto passa de 46% da largura, e a lista de lazer passa até em 1440 px.
+      const wideLeft = Math.max(W * 0.46, copyRight + (p.kind === 'parcel' ? 96 : 36));
+      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > wideLeft && sx < W * 0.86 : sy > portraitTop && sy < flagTop - 8 && sx > 70 && sx < W - 150);
       const vis = showPois && clearOfCopy && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       if (el.dataset.visible !== String(vis)) el.dataset.visible = String(vis);
       if (vis) el.style.transform = `translate3d(${((v.x + 1) / 2) * W}px, ${((1 - v.y) / 2) * H}px, 0)`;
