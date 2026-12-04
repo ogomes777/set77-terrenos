@@ -31,6 +31,10 @@ export function resumeHref(study: Study, lotId: string | null, scenarioId: strin
 }
 
 export const studyHref = (study: Study) => `/empreendimentos/${study.development.slug}`;
-export const lotHref = (study: Study, lotId: string) => `/empreendimentos/${study.development.slug}/lotes/${lotId}`;
+const segmentOf = (study: Study) => verticalById(study.development.vertical).segment;
+/** Ficha estática: /empreendimentos/<estudo>/<lotes|terrenos|areas|propriedades>/<id>. */
+export const lotHref = (study: Study, lotId: string) => `${studyHref(study)}/${segmentOf(study)}/${lotId}`;
+/** Lista da página estática do estudo, com a âncora da vertente. */
+export const collectionHref = (study: Study) => `${studyHref(study)}#${segmentOf(study)}`;
 
 export const publishedLots = (study: Study): Lot[] => study.lots.filter((l) => l.publication === 'published');

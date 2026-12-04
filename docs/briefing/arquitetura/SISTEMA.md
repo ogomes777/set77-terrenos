@@ -24,7 +24,7 @@ Um canvas ativo para a jornada e exploração principal, ou runtimes mutuamente 
 Scroll atualiza valores mutáveis da cena via requestAnimationFrame, sem setState global em todo frame. React cuida de UI e transições discretas. Uma propriedade animada tem um dono. Não usar GSAP, Framer e outro smooth-scroll para disputar a câmera. Lenis opcional: só introduzir após verificar benefício e sincronização.
 
 ## Rotas propostas
-`/` entrada; `/terrenos/[vertente]` coleção; `/empreendimentos/[slug]` história; `/empreendimentos/[slug]/lotes/[id]` detalhe; `/admin` protegido. Deep link contém IDs, nunca nome/telefone do lead. Dados de marketing não precisam de autenticação; edição e dados pessoais sempre protegidos no servidor.
+`/` entrada; `/terrenos/[vertente]` coleção; `/empreendimentos/[slug]` história; `/empreendimentos/[slug]/[segmento]/[id]` detalhe (segmento da vertente: `lotes` só no condomínio; `terrenos`, `areas` e `propriedades` nas outras); `/admin` protegido. Deep link contém IDs, nunca nome/telefone do lead. Dados de marketing não precisam de autenticação; edição e dados pessoais sempre protegidos no servidor.
 
 ## Geometria e geografia
 Fonte pode ser GeoJSON georreferenciado ou malha de projeto. Converter para coordenadas locais métricas com origem e CRS registrados; não usar latitude como unidade de cena. Nome de mesh pode referenciar lote, mas identidade vem de mapa externo estável. Polígonos e limites visuais precisam ser consistentes com levantamento, não só aproximados por IA.

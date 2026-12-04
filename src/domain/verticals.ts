@@ -22,6 +22,8 @@ export interface VerticalInfo {
   /** Slug do estudo navegável desta vertente (dados fictícios em data/demo). */
   studySlug: string;
   nouns: Nouns;
+  /** Segmento da URL da ficha estática e âncora da lista: “lotes” só no condomínio. */
+  segment: string;
   accent: string;
 }
 
@@ -44,6 +46,7 @@ export const VERTICALS: VerticalInfo[] = [
     promise: 'Da portaria ao lote, e do lote à casa.',
     studySlug: 'estudo-01',
     nouns: N('lote', 'lotes', false),
+    segment: 'lotes',
     accent: '#C8A36A',
   },
   {
@@ -54,6 +57,7 @@ export const VERTICALS: VerticalInfo[] = [
     promise: 'Antes do terreno, a paisagem.',
     studySlug: 'serra-01',
     nouns: N('terreno', 'terrenos', false),
+    segment: 'terrenos',
     accent: '#8FA38A',
   },
   {
@@ -64,6 +68,7 @@ export const VERTICALS: VerticalInfo[] = [
     promise: 'Uma área se lê pelo que está em volta.',
     studySlug: 'polo-01',
     nouns: N('área', 'áreas', true),
+    segment: 'areas',
     accent: '#9AA3A6',
   },
   {
@@ -74,6 +79,7 @@ export const VERTICALS: VerticalInfo[] = [
     promise: 'Uma propriedade inteira, do limite à sede.',
     studySlug: 'fazenda-01',
     nouns: N('propriedade', 'propriedades', true),
+    segment: 'propriedades',
     accent: '#B6AA96',
   },
 ];

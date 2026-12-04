@@ -3,7 +3,7 @@
 // carregamento, capítulos, aviso, região viva e diálogo de interesse.
 import { useEffect, useMemo, useState } from 'react';
 import { sceneAt, sceneById } from '@/features/journey/shots';
-import { studyHref } from '@/domain/study';
+import { collectionHref } from '@/domain/study';
 import { CloseButton, Dialog } from '@/components/ui/Dialog';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
 import { useExperience, useUi } from './context';
@@ -22,7 +22,7 @@ export function HeaderActions() {
           {night ? 'Noite' : 'Dia'}
         </button>
       )}
-      <a className="btn btn-quiet" href={`${studyHref(study)}#lotes`} data-action="open-browser">
+      <a className="btn btn-quiet" href={collectionHref(study)} data-action="open-browser">
         {cap(vertical.nouns.many)}
         {favCount ? <span className="note"> · {favCount}♥</span> : null}
       </a>

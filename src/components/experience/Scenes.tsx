@@ -14,7 +14,7 @@ import {
 } from '@/domain/lots';
 import { isMasterplan, type AmenityGroup, type LotStatus, type Masterplan } from '@/domain/types';
 import { VERTICALS } from '@/domain/verticals';
-import { experiencePath, studyHref } from '@/domain/study';
+import { collectionHref, experiencePath } from '@/domain/study';
 import { sceneById, sceneHeightVh, type SceneId } from '@/features/journey/shots';
 import { StudyMap } from '@/components/map/StudyMap';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
@@ -167,7 +167,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
             </li>
           </ul>
           <div className="tools reveal">
-            <a className="btn btn-primary" href={`${studyHref(plan)}#lotes`} data-action="open-browser">
+            <a className="btn btn-primary" href={collectionHref(plan)} data-action="open-browser">
               Ver lista de lotes
             </a>
             {ready && (

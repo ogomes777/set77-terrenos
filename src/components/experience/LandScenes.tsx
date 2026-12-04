@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { applyFilters, formatArea } from '@/domain/lots';
 import { polygonArea } from '@/domain/geometry';
 import type { LandStudy, Lot, SectorUse } from '@/domain/types';
-import { setbackOf, studyHref } from '@/domain/study';
+import { collectionHref, setbackOf } from '@/domain/study';
 import { buildDoneProgress } from '@/features/journey/shots';
 import { StudyMap } from '@/components/map/StudyMap';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
@@ -113,7 +113,7 @@ function SearchBox() {
             }}
           />
         </label>
-        <a className="btn" href={`${studyHref(study)}#lotes`} data-action="open-browser">
+        <a className="btn" href={collectionHref(study)} data-action="open-browser">
           Ver lista
         </a>
       </div>

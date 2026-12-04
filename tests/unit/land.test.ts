@@ -104,7 +104,10 @@ describe('estudos de terreno livre (natureza, industrial, grandes áreas)', () =
     const a2 = polo.lots.find((l) => l.code === 'A2')!;
     const link = resumeHref(polo, a2.id, 'sc-galpao-adm');
     expect(link).toBe('/terrenos/industrial?terreno=pl1-a2&cenario=sc-galpao-adm');
-    expect(lotHref(polo, a2.id)).toBe('/empreendimentos/polo-01/lotes/pl1-a2');
+    expect(lotHref(polo, a2.id)).toBe('/empreendimentos/polo-01/areas/pl1-a2');
+    // quadra/lote só no condomínio, também na URL da ficha estática
+    expect(lotHref(repo.studyBySlug('fazenda-01')!, 'fz1-p2')).toBe('/empreendimentos/fazenda-01/propriedades/fz1-p2');
+    expect(lotHref(repo.studyBySlug('serra-01')!, 'sr1-t2')).toBe('/empreendimentos/serra-01/terrenos/sr1-t2');
     const condo = repo.allMasterplans()[0];
     expect(resumeHref(condo, condo.development.featuredLotId, null)).toBe(`/?lote=${condo.development.featuredLotId}`);
     const summary = buildSummary({ vertical: 'industrial', development: polo.development, lot: a2, scenario: polo.scenarios[1], link });

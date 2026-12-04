@@ -55,7 +55,7 @@ export default async function DevelopmentPage({ params }: Props) {
           <Link className="btn btn-primary" href={condo ? '/#masterplan' : experiencePath(v.id)}>
             Ver no lugar (3D)
           </Link>
-          <a className="btn" href="#lotes">
+          <a className="btn" href={`#${v.segment}`}>
             Lista de {n.many}
           </a>
         </p>
@@ -127,8 +127,8 @@ export default async function DevelopmentPage({ params }: Props) {
             )}
           </div>
         </div>
-        <section id="lotes" style={{ marginTop: 56 }} aria-labelledby="lotes-t">
-          <h2 id="lotes-t" className="display" style={{ fontSize: 44 }}>
+        <section id={v.segment} style={{ marginTop: 56 }} aria-labelledby="colecao-t">
+          <h2 id="colecao-t" className="display" style={{ fontSize: 44 }}>
             {Many} {n.feminine ? 'publicadas' : 'publicados'} ({lots.length})
           </h2>
           <div style={{ overflowX: 'auto', marginTop: 16 }}>

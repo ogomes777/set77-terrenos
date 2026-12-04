@@ -20,6 +20,7 @@ const CASES = [
     tour: 0.84,
     tourName: 'Fazer o tour da casa',
     slug: 'serra-01',
+    segment: 'terrenos',
     chooseScene: 'plots',
   },
   {
@@ -34,6 +35,7 @@ const CASES = [
     tour: 0.84,
     tourName: 'Fazer o tour da instalação',
     slug: 'polo-01',
+    segment: 'areas',
     chooseScene: 'perimeter',
   },
   {
@@ -48,6 +50,7 @@ const CASES = [
     tour: 0.75,
     tourName: 'Fazer o tour da sede',
     slug: 'fazenda-01',
+    segment: 'propriedades',
     chooseScene: 'limits',
   },
 ] as const;
@@ -188,10 +191,12 @@ for (const c of CASES) {
       await page.goto(`/empreendimentos/${c.slug}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.locator(`a[data-lot="${c.other}"]`).first().click();
-      await expect(page).toHaveURL(new RegExp(`lotes/${c.other}`));
+      await expect(page).toHaveURL(new RegExp(`/empreendimentos/${c.slug}/${c.segment}/${c.other}$`));
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(c.otherTitle);
       await expect(page.getByTestId('lot-status')).toContainText('Situação não informada');
       await expect(page.getByRole('link', { name: 'Ver no lugar (3D)' })).toHaveAttribute('href', `${c.path}?terreno=${c.other}`);
+      // quadra/lote só no condomínio: o caminho com “lotes” não existe para esta vertente
+      expect((await page.goto(`/empreendimentos/${c.slug}/lotes/${c.other}`))?.status()).toBe(404);
       await ctx.close();
     });
   });

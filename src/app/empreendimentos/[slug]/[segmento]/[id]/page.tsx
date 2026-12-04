@@ -5,7 +5,7 @@ import { getRepository } from '@/adapters/repository';
 import { STATUS_LABEL, formatArea, formatAreaM2, formatDate, formatMeters, priceLabel } from '@/domain/lots';
 import { isMasterplan } from '@/domain/types';
 import { parcelTitle, verticalById } from '@/domain/verticals';
-import { experiencePath, resumeHref, setbackOf, studyHref } from '@/domain/study';
+import { collectionHref, experiencePath, resumeHref, setbackOf, studyHref } from '@/domain/study';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
 import { StudyMap } from '@/components/map/StudyMap';
 import { Swatch } from '@/components/experience/Swatch';
@@ -13,31 +13,36 @@ import { InquiryForm } from '@/components/inquiry/InquiryForm';
 
 // Ficha estática de qualquer terreno publicado (condomínio, natureza, industrial,
 // grandes áreas). O mesmo ID abre o 3D, o mapa 2D, a lista e o atendimento.
+// O segmento da URL é o da vertente: lotes só no condomínio; terrenos, areas ou propriedades nas outras.
 export const dynamicParams = false;
 export function generateStaticParams() {
   return getRepository()
     .allStudies()
-    .flatMap((p) => p.lots.map((l) => ({ slug: p.development.slug, id: l.id })));
+    .flatMap((p) => {
+      const segmento = verticalById(p.development.vertical).segment;
+      return p.lots.map((l) => ({ slug: p.development.slug, segmento, id: l.id }));
+    });
 }
 
-type Props = { params: Promise<{ slug: string; id: string }> };
+type Props = { params: Promise<{ slug: string; segmento: string; id: string }> };
 
-function load(slug: string, id: string) {
+function load(slug: string, segmento: string, id: string) {
   const study = getRepository().studyBySlug(slug);
-  const lot = study?.lots.find((l) => l.id === id) ?? null;
-  return study && lot ? { study, lot } : null;
+  if (!study || verticalById(study.development.vertical).segment !== segmento) return null;
+  const lot = study.lots.find((l) => l.id === id) ?? null;
+  return lot ? { study, lot } : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug, id } = await params;
-  const r = load(slug, id);
+  const { slug, segmento, id } = await params;
+  const r = load(slug, segmento, id);
   if (!r) return { title: 'Terreno' };
   return { title: `${parcelTitle(r.lot, r.study.development.vertical)} — ${r.study.development.shortTitle}` };
 }
 
 export default async function LotPage({ params }: Props) {
-  const { slug, id } = await params;
-  const r = load(slug, id);
+  const { slug, segmento, id } = await params;
+  const r = load(slug, segmento, id);
   if (!r) notFound();
   const { study, lot } = r;
   const v = verticalById(study.development.vertical);
@@ -64,7 +69,7 @@ export default async function LotPage({ params }: Props) {
             {n.this.charAt(0).toUpperCase() + n.this.slice(1)} foi {n.feminine ? 'retirada' : 'retirado'} do estudo. {n.feminine ? 'As demais continuam' : 'Os demais continuam'} disponíveis para consulta no mapa e na lista.
           </p>
           <p className="row" style={{ marginTop: 24 }}>
-            <Link className="btn btn-primary" href={`${studyHref(study)}#lotes`}>
+            <Link className="btn btn-primary" href={collectionHref(study)}>
               Ver {n.many} {n.feminine ? 'publicadas' : 'publicados'}
             </Link>
             <Link className="btn" href={condo ? '/#masterplan' : experiencePath(v.id)}>
@@ -135,7 +140,7 @@ export default async function LotPage({ params }: Props) {
               <Link className="btn btn-primary" href={condo ? `${resume}#escolher` : resume}>
                 Ver no lugar (3D)
               </Link>
-              <Link className="btn" href={`${studyHref(study)}#lotes`}>
+              <Link className="btn" href={collectionHref(study)}>
                 {n.feminine ? 'Outras' : 'Outros'} {n.many}
               </Link>
             </p>
