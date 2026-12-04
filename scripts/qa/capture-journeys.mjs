@@ -30,7 +30,7 @@ const V = [
   { id: 'condominium', dir: '1-condominio', path: '/', param: 'lote', other: 'e01-d02', extra: { name: 'masterplan-revela-lotes', range: JOURNEYS.condominium.reveal }, tour: 0.86, explore: 0.47 },
   { id: 'nature', dir: '2-natureza', path: '/terrenos/natureza', param: 'terreno', other: 'sr1-t2', extra: { name: 'paisagem-para-horizonte', range: [0.1, 0.165] }, tour: 0.84, explore: 0.41 },
   { id: 'industrial', dir: '3-industrial', path: '/terrenos/industrial', param: 'terreno', other: 'pl1-a4', extra: { name: 'perimetro-se-desenha', range: [0.36, 0.47] }, tour: 0.84, explore: 0.43 },
-  { id: 'estates', dir: '4-grandes-areas', path: '/terrenos/grandes-areas', param: 'terreno', other: 'fz1-p2', extra: { name: 'limites-se-desenham', range: JOURNEYS.estates.reveal }, tour: 0.75, explore: 0.2 },
+  { id: 'estates', dir: '4-grandes-areas', path: '/terrenos/grandes-areas', param: 'terreno', other: 'fz1-p2', extra: { name: 'territorio-desce-aos-limites', range: [0.09, 0.2] }, tour: 0.75, explore: 0.2 },
 ].filter((v) => !process.env.ONLY || process.env.ONLY.split(',').includes(v.id));
 
 const consoleLog = [];
@@ -175,14 +175,14 @@ for (const v of V) {
       watch(page, `${v.id}/transitions`);
       await page.goto(`${BASE}${v.path}?qa&q=${Q}`);
       await ready(page);
-      const list = [v.extra, { name: 'implantacao', range: J.construction }, { name: 'corte-para-o-interior', range: J.cutaway }];
+      const list = [v.extra, { name: 'implantacao', range: J.construction }, { name: 'corte-para-o-interior', range: J.cutaway, clamp: true }];
       m.transitions = [];
       for (const t of list) {
-        // a faixa pode passar do fim da cena (corte do condomínio vai até 0,915; “entrar” acaba em 0,9):
-        // o fim registrado é o último quadro ainda dentro da cena em que a transição começa
+        // o corte pode passar do fim da cena (no condomínio vai até 0,915; “entrar” acaba em 0,9):
+        // o fim registrado do corte é o último quadro ainda dentro da cena em que ele começa
         const host = J.scenes.find((s) => s.range[0] <= t.range[0] && t.range[0] < s.range[1]);
         const a = t.range[0];
-        const b = Math.min(t.range[1], host.range[1] - 0.004);
+        const b = t.clamp ? Math.min(t.range[1], host.range[1] - 0.004) : t.range[1];
         const points = [['1-inicio', a + 0.002], ['2-meio', (a + b) / 2], ['3-fim', b - 0.002]];
         for (const [k, p] of points) {
           await go(page, p, 1400);

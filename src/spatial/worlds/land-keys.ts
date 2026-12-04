@@ -173,9 +173,11 @@ function estatesKeys(study: LandStudy, f: Frame, house: HouseBuild | null, route
   ];
   if (house) {
     const a = house.anchors;
-    keys.push(k(0.705, 'architecture', a.facade.eye.clone(), a.facade.target.clone(), 50, 0.1));
-    keys.push(k(0.76, 'architecture', a.plan.eye.clone(), a.plan.target.clone(), 46, 0.1));
-    keys.push(k(0.8, 'architecture', a.living.eye.clone(), a.living.target.clone(), 58, 0.08));
+    // fachada → planta (pausa no meio da cena, com a cobertura já aberta) → estar
+    keys.push(k(0.695, 'architecture', a.facade.eye.clone(), a.facade.target.clone(), 50, 0.1));
+    keys.push(k(0.73, 'architecture', a.plan.eye.clone(), a.plan.target.clone(), 46, 0.1));
+    keys.push(k(0.775, 'architecture', a.plan.eye.clone(), a.plan.target.clone(), 46, 0.1));
+    keys.push(k(0.805, 'architecture', a.living.eye.clone(), a.living.target.clone(), 58, 0.08));
   } else keys.push(k(0.74, 'architecture', rel(f, 40, 20, 6), rel(f, 0, 0, 4), 46, 0.08));
   // entorno: baixa sobre o pasto; a casa pequena na paisagem (do outro lado do lago, se houver)
   const lake = study.land.water
