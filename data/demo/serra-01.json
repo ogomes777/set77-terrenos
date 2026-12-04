@@ -6,6 +6,7 @@
   "slug": "serra-01",
   "title": "Serra 01 — Natureza",
   "shortTitle": "Serra 01",
+  "feminine": true,
   "vertical": "nature",
   "concept": true,
   "lotIds": [

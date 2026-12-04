@@ -10,7 +10,7 @@ export type InquiryErrors = Partial<Record<'name' | 'replyTo' | 'message', strin
 
 export interface InquiryContext {
   vertical: Vertical;
-  development: Pick<Development, 'id' | 'title' | 'slug' | 'concept'> | null;
+  development: Pick<Development, 'id' | 'title' | 'slug' | 'concept' | 'feminine'> | null;
   lot: Lot | null;
   scenario: ConstructionScenario | null;
   /** URL canônica do lote ou da vertente (sem dados pessoais). */
@@ -34,13 +34,16 @@ export function validateInquiry(v: { name: string; replyTo: string; message: str
   return e;
 }
 
+/** “na Fazenda 01 — …” / “no Polo 01 — …”. */
+export const inDev = (d: Pick<Development, 'title' | 'feminine'>) => `${d.feminine ? 'na' : 'no'} ${d.title}`;
+
 /** Resumo proposto em comercial/CONVERSAO_E_METRICAS.md — sem preço ou disponibilidade não validados. */
 export function buildSummary(ctx: InquiryContext, extra?: { message?: string }): string {
   const parts: string[] = [];
   if (ctx.lot && ctx.development) {
-    parts.push(`Tenho interesse no ${ctx.development.title}, ${parcelTitle(ctx.lot, ctx.vertical)} (código ${ctx.lot.code}, ID ${ctx.lot.id}, ${formatArea(ctx.lot.areaM2)}), visto em ${ctx.link}.`);
+    parts.push(`Tenho interesse ${inDev(ctx.development)}, ${parcelTitle(ctx.lot, ctx.vertical)} (código ${ctx.lot.code}, ID ${ctx.lot.id}, ${formatArea(ctx.lot.areaM2)}), visto em ${ctx.link}.`);
   } else if (ctx.development) {
-    parts.push(`Tenho interesse no ${ctx.development.title}, visto em ${ctx.link}.`);
+    parts.push(`Tenho interesse ${inDev(ctx.development)}, visto em ${ctx.link}.`);
   } else {
     parts.push(`Tenho interesse em terrenos da vertente ${verticalById(ctx.vertical).title}, visto em ${ctx.link}.`);
   }

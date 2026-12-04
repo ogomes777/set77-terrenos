@@ -134,7 +134,7 @@ export default async function DevelopmentPage({ params }: Props) {
           <div style={{ overflowX: 'auto', marginTop: 16 }}>
             <table className="lot-table">
               <caption className="sr-only">
-                {Many} do {study.development.title}
+                {Many} {study.development.feminine ? 'da' : 'do'} {study.development.title}
                 {condo ? ', com situação fictícia' : ', estudo sem estoque'}
               </caption>
               <thead>

@@ -117,6 +117,13 @@ describe('estudos de terreno livre (natureza, industrial, grandes áreas)', () =
     expect(summary).toMatch(/Galpão com administrativo|galp/i);
     expect(summary).toMatch(/terreno=pl1-a2/);
     expect(summary).not.toMatch(/R\$|reserv|dispon[ií]vel/i);
+    expect(summary).toMatch(/^Tenho interesse no Polo 01/);
+    // concordância com o nome do estudo: “na Fazenda 01”, “na Serra 01”
+    for (const slug of ['fazenda-01', 'serra-01']) {
+      const st = repo.studyBySlug(slug)!;
+      const s = buildSummary({ vertical: st.development.vertical, development: st.development, lot: st.lots[0], scenario: null, link: '/' });
+      expect(s).toMatch(new RegExp(`^Tenho interesse na ${st.development.shortTitle}`));
+    }
   });
 
   it('marcadores: terrenos e referências do estudo, sem equipamentos de condomínio', () => {

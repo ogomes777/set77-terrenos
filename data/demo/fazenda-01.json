@@ -6,6 +6,7 @@
   "slug": "fazenda-01",
   "title": "Fazenda 01 — Grandes áreas",
   "shortTitle": "Fazenda 01",
+  "feminine": true,
   "vertical": "estates",
   "concept": true,
   "lotIds": [

@@ -10,6 +10,7 @@ import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
 import { StudyMap } from '@/components/map/StudyMap';
 import { Swatch } from '@/components/experience/Swatch';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
+import { inDev } from '@/features/inquiry/service';
 
 // Ficha estática de qualquer terreno publicado (condomínio, natureza, industrial,
 // grandes áreas). O mesmo ID abre o 3D, o mapa 2D, a lista e o atendimento.
@@ -163,7 +164,7 @@ export default async function LotPage({ params }: Props) {
               {sb.note}
             </p>
             <div className="map2d" style={{ width: '100%', marginTop: 24 }}>
-              <StudyMap study={study} selectedId={lot.id} compact title={`Localização de ${title} no ${study.development.title}`} />
+              <StudyMap study={study} selectedId={lot.id} compact title={`Localização de ${title} ${inDev(study.development)}`} />
             </div>
             <p className="provenance">
               Fonte: {lot.provenance.source} · revisão {lot.provenance.revision} · {lot.provenance.verifiedAt ? `verificado em ${formatDate(lot.provenance.verifiedAt)}` : 'não verificado'}.
@@ -173,7 +174,7 @@ export default async function LotPage({ params }: Props) {
             <InquiryForm
               ctx={{
                 vertical: v.id,
-                development: { id: study.development.id, title: study.development.title, slug: study.development.slug, concept: study.development.concept },
+                development: { id: study.development.id, title: study.development.title, slug: study.development.slug, concept: study.development.concept, feminine: study.development.feminine },
                 lot,
                 scenario: null,
                 link: resume,

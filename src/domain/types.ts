@@ -29,6 +29,8 @@ export interface Development {
   slug: string;
   title: string;
   shortTitle: string;
+  /** Gênero do nome do estudo (“a Fazenda 01”, “o Polo 01”), para a concordância nos textos. */
+  feminine?: boolean;
   vertical: Vertical;
   concept: boolean;
   lotIds: string[];
