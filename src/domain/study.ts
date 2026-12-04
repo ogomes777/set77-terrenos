@@ -12,9 +12,14 @@ export function blocksOf(study: Study): { id: string; label: string }[] {
   return isMasterplan(study) ? study.blocks : [];
 }
 
-/** Página da jornada guiada da vertente (o condomínio abre a página inicial). */
+/** Âncora da vertente na landing contínua (todas na página inicial, uma depois da outra). */
+export function experienceHash(vertical: Vertical): string {
+  return vertical === 'condominium' ? '' : `#${verticalById(vertical).slug}`;
+}
+
+/** Onde a vertente aparece: na página inicial, na altura dela. */
 export function experiencePath(vertical: Vertical): string {
-  return vertical === 'condominium' ? '/' : `/terrenos/${verticalById(vertical).slug}`;
+  return `/${experienceHash(vertical)}`;
 }
 
 /** Parâmetro de deep link do terreno na jornada. */
@@ -27,7 +32,7 @@ export function resumeHref(study: Study, lotId: string | null, scenarioId: strin
   if (lotId) q.set(lotParam(v), lotId);
   if (scenarioId) q.set('cenario', scenarioId);
   const qs = q.toString();
-  return `${experiencePath(v)}${qs ? `?${qs}` : ''}`;
+  return `/${qs ? `?${qs}` : ''}${experienceHash(v)}`;
 }
 
 export const studyHref = (study: Study) => `/empreendimentos/${study.development.slug}`;

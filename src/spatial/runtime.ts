@@ -43,6 +43,8 @@ export interface Runtime {
   focusPoi(id: string): void;
   projectLot(id: string): { x: number; y: number } | null;
   info(): Record<string, unknown>;
+  /** Pausa o desenho quando o palco não está visível (landing com várias vertentes). */
+  setActive(on: boolean): void;
   dispose(): void;
 }
 
@@ -386,6 +388,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
 
   // ---------------- loop ----------------
   let raf = 0;
+  let paused = false;
   let last = performance.now();
   let lastRender = 0;
   let renderedPrevTick = false;
@@ -453,6 +456,12 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (lost || disposed) return;
+    // palco fora da tela: não desenha (o primeiro quadro sai mesmo assim, para o palco já chegar pronto)
+    if (paused && firstFrame) {
+      last = now;
+      renderedPrevTick = false;
+      return;
+    }
     const dt = Math.min(0.06, (now - last) / 1000);
     last = now;
     elapsed += dt;
@@ -826,6 +835,15 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
         // QA: há transição de câmera em curso (entrar/sair de explorar e tour, troca de parada do tour)
         moving: !!trans || !!tourTrans,
       };
+    },
+    setActive(on) {
+      if (paused === !on) return;
+      paused = !on;
+      if (on) {
+        // volta no ponto da rolagem, sem viajar desde onde parou
+        if (store.getState().journey === 'cinematic') ts = Math.min(1, Math.max(0, o.getProgress()));
+        dirty = true;
+      }
     },
     dispose() {
       disposed = true;

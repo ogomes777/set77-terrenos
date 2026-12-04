@@ -1366,7 +1366,8 @@ html.is-touring .site-footer {
 .js .scene.is-active .reveal:nth-child(n + 4) {
   transition-delay: 0.18s;
 }
-h1.display {
+h1.display,
+h2.display.display-lead {
   font-size: clamp(44px, 5.5vw, 88px);
 }
 .copy::before {
@@ -1524,8 +1525,8 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
 /* Antes da hidratação o texto da primeira cena já aparece: o LCP não espera o JavaScript
    nem a montagem do 3D, que ocupa a thread principal logo depois. Ao hidratar, a mesma
    confirmação (has-experience + is-active) chega no mesmo commit, sem piscar. */
-.js:not(.has-experience) .scene[data-scene='territory'] .scene-inner,
-.js:not(.has-experience) .scene[data-scene='territory'] .reveal {
+.js:not(.has-experience) .journey[data-lead] .scene[data-scene='territory'] .scene-inner,
+.js:not(.has-experience) .journey[data-lead] .scene[data-scene='territory'] .reveal {
   opacity: 1;
   transform: none;
 }
@@ -1534,7 +1535,7 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
    A camada fixa existe para sincronizar texto e câmera. Sem 3D (sem WebGL 2, economia de
    dados, falha ou perda do contexto), cada cena volta ao fluxo da página: o mapa 2D e os
    controles ficam alcançáveis em qualquer altura de tela, sobre o pôster da vertente. */
-html.js.is-flat .scene:not([data-scene='conversation']) .scene-inner {
+html.js .journey.is-flat .scene:not([data-scene='conversation']) .scene-inner {
   position: relative;
   inset: auto;
   height: auto;
@@ -1542,25 +1543,25 @@ html.js.is-flat .scene:not([data-scene='conversation']) .scene-inner {
   overflow: visible;
   opacity: 1;
 }
-html.js.is-flat .scene:not(.is-active) .scene-inner,
-html.js.is-flat .scene:not(.is-active) .scene-inner * {
+html.js .journey.is-flat .scene:not(.is-active) .scene-inner,
+html.js .journey.is-flat .scene:not(.is-active) .scene-inner * {
   pointer-events: auto !important;
 }
-html.js.is-flat .reveal {
+html.js .journey.is-flat .reveal {
   opacity: 1;
   transform: none;
 }
-html.js.is-flat .scene {
+html.js .journey.is-flat .scene {
   height: auto !important;
 }
 
 /* sobre a cena 3D (mata escura, asfalto) o botão de contorno perdia contraste: ganha fundo de papel,
    como as fichas. Fora da camada fixa (página estática, modo plano) continua transparente. */
-html.js:not(.is-flat) .scene .tools .btn:not(.btn-primary):not([aria-pressed='true']) {
+html.js .journey:not(.is-flat) .scene .tools .btn:not(.btn-primary):not([aria-pressed='true']) {
   background: rgba(243, 240, 233, 0.88);
   backdrop-filter: blur(4px);
 }
-html.js:not(.is-flat) .scene .tools .btn-quiet:not([aria-pressed='true']) {
+html.js .journey:not(.is-flat) .scene .tools .btn-quiet:not([aria-pressed='true']) {
   border-color: var(--line);
 }
 
@@ -1570,7 +1571,8 @@ html.js:not(.is-flat) .scene .tools .btn-quiet:not([aria-pressed='true']) {
   .scene-inner {
     padding-top: calc(var(--header-h) + clamp(16px, 4.5vh, 40px));
   }
-  h1.display {
+  h1.display,
+  h2.display.display-lead {
     font-size: clamp(40px, min(5.5vw, 8vh), 88px);
   }
   h2.display {
@@ -1640,4 +1642,51 @@ html.js:not(.is-flat) .scene .tools .btn-quiet:not([aria-pressed='true']) {
     padding: 5px 0;
     font-size: 13.5px;
   }
+}
+
+/* ---------------- landing contínua: quatro vertentes na mesma página ----------------
+   Cada vertente tem o seu palco fixo; o da seguinte entra por cima ao longo de uma altura de tela
+   (opacidade pela rolagem, no Experience). Nenhuma borda, faixa ou fundo separa uma da outra. */
+.header-slot {
+  display: contents;
+}
+/* passagem para a vertente seguinte: usa a faixa da conversa, mas fica na camada fixa como as cenas */
+.js .scene.scene-bridge .scene-inner {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.55s var(--ease);
+}
+.js .scene.scene-bridge.is-active .scene-inner {
+  opacity: 1;
+}
+.scene-bridge .copy::before {
+  opacity: 0.7;
+}
+html.js .journey.is-flat .scene.scene-bridge .scene-inner {
+  position: relative;
+  height: auto;
+  min-height: 70svh;
+  opacity: 1;
+}
+/* as quatro vertentes da página, em sequência: texto corrido, sem botão nem cartão */
+.sequence {
+  margin-top: 26px;
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft, rgba(23, 37, 31, 0.78));
+}
+.sequence > span:not(.sequence-hint) {
+  font-weight: 600;
+  color: var(--ink);
+}
+.sequence-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { sceneTextBottoms, scrollToProgress, scrollToSceneMid, trackErrors, waitSpatial } from './helpers';
+import { sceneIds, sceneTextBottoms, scrollToProgress, scrollToSceneMid, stageOf, trackErrors, waitSpatial } from './helpers';
 
 test.describe('jornada principal', () => {
   test('carrega, monta o 3D e não registra erros', async ({ page }) => {
@@ -7,7 +7,7 @@ test.describe('jornada principal', () => {
     await page.goto('/?qa');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('O próximo capítulo começa');
     expect(await waitSpatial(page)).toBe('ready');
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic');
+    await expect(stageOf(page)).toHaveAttribute('data-journey', 'cinematic');
     const info = await page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { owner: string; calls: number } }).info());
     expect(info.owner).toBe('director');
     expect(info.calls).toBeGreaterThan(0);
@@ -19,7 +19,7 @@ test.describe('jornada principal', () => {
     await page.goto('/?qa');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('O próximo capítulo começa');
     expect(await waitSpatial(page)).toBe('ready');
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic');
+    await expect(stageOf(page)).toHaveAttribute('data-journey', 'cinematic');
     // amostra o progresso amortecido a cada quadro enquanto a rolagem salta e inverte
     await page.evaluate(() => {
       const qa = window.__TERRENOS_QA__ as { info: () => { progress: number } };
@@ -50,7 +50,7 @@ test.describe('jornada principal', () => {
     const info = await page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { owner: string; calls: number } }).info());
     expect(info.owner).toBe('director');
     expect(info.calls).toBeGreaterThan(0); // houve desenho (não é tela vazia)
-    await expect(page.locator('section[data-scene="territory"]')).toHaveClass(/is-active/);
+    await expect(page.locator('#condominio section[data-scene="territory"]')).toHaveClass(/is-active/);
     await expect(page.locator('html')).not.toHaveClass(/is-locked/);
     expect(errors).toEqual([]);
   });
@@ -91,7 +91,7 @@ test.describe('jornada principal', () => {
     await expect(scene).toBeVisible();
     const y0 = await page.evaluate(() => window.scrollY);
     await scene.getByRole('button', { name: 'Fazer o tour da casa' }).click();
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'tour', { timeout: 30_000 });
+    await expect(stageOf(page)).toHaveAttribute('data-journey', 'tour', { timeout: 30_000 });
     const owner = () => page.evaluate(() => (window.__TERRENOS_QA__ as { info: () => { owner: string } }).info().owner);
     expect(await owner()).toBe('tour');
     const bar = page.getByTestId('tour-bar');
@@ -101,7 +101,7 @@ test.describe('jornada principal', () => {
     await page.keyboard.press('ArrowRight');
     await expect(bar).toContainText('3/4', { timeout: 30_000 });
     await page.keyboard.press('Escape');
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic', { timeout: 30_000 });
+    await expect(stageOf(page)).toHaveAttribute('data-journey', 'cinematic', { timeout: 30_000 });
     expect(await owner()).toBe('director');
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - y0)).toBeLessThan(4);
   });
@@ -168,14 +168,14 @@ test.describe('jornada principal', () => {
     const y0 = await page.evaluate(() => window.scrollY);
     await page.locator('section[data-scene="masterplan"].is-active').getByRole('button', { name: 'Explorar livremente' }).click();
     await expect(page.getByTestId('explore-bar')).toBeVisible();
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'explore', { timeout: 45_000 });
+    await expect(stageOf(page)).toHaveAttribute('data-journey', 'explore', { timeout: 45_000 });
     // seleção pelo 3D: clica na projeção do lote e confere o mesmo ID na ficha
     const pt = await page.evaluate(() => (window.__TERRENOS_QA__ as { runtime: { projectLot: (id: string) => { x: number; y: number } } }).runtime.projectLot('e01-d02'));
     await page.mouse.click(pt.x, pt.y);
     await expect(page.getByTestId('lot-sheet')).toHaveAttribute('data-lot', 'e01-d02');
     await page.keyboard.press('Escape'); // fecha a ficha
     await page.keyboard.press('Escape'); // sai do explorar
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic', { timeout: 45_000 });
+    await expect(stageOf(page)).toHaveAttribute('data-journey', 'cinematic', { timeout: 45_000 });
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - y0)).toBeLessThan(4);
   });
 
@@ -193,9 +193,9 @@ test.describe('jornada principal', () => {
 test.describe('sem WebGL e sem JavaScript', () => {
   test('sem WebGL: mapa 2D seleciona pelo mesmo ID', async ({ page }) => {
     await page.goto('/?nowebgl');
-    await expect(page.locator('.stage')).toHaveAttribute('data-spatial', 'unsupported');
+    await expect(stageOf(page)).toHaveAttribute('data-spatial', 'unsupported');
     await scrollToProgress(page, 0.46);
-    const map = page.getByTestId('map2d');
+    const map = page.locator('#condominio').getByTestId('map2d');
     await expect(map).toBeVisible();
     await map.locator('a[data-lot="e01-c05"]').click();
     await expect(page.getByTestId('lot-sheet')).toHaveAttribute('data-lot', 'e01-c05');
@@ -219,10 +219,11 @@ test.describe('sem WebGL e sem JavaScript', () => {
     await expect(page.getByTestId('lot-withdrawn')).toBeVisible();
     const r = await page.goto('/empreendimentos/estudo-01/lotes/nao-existe');
     expect(r?.status()).toBe(404);
-    // as quatro vertentes têm jornada navegável (nenhuma “em estudo”)
+    // as vertentes não têm mais página própria: o endereço antigo leva à altura delas na landing
     for (const slug of ['natureza', 'industrial', 'grandes-areas']) {
       const v = await page.goto(`/terrenos/${slug}`);
       expect(v?.status()).toBe(200);
+      await expect(page).toHaveURL(new RegExp(`/#${slug}$`));
       await expect(page.getByText(/Em estudo/)).toHaveCount(0);
     }
     await page.goto('/terrenos/condominio');
@@ -268,12 +269,10 @@ test.describe('responsivo', () => {
     const page = await ctx.newPage();
     await page.goto('/?qa');
     expect(await waitSpatial(page)).toBe('ready');
-    const scenes = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('section[data-scene]')].map((el) => el.dataset.scene!).filter((id) => id !== 'conversation'),
-    );
+    const scenes = await sceneIds(page);
     for (const id of scenes) {
       await scrollToSceneMid(page, id);
-      const active = page.locator(`section[data-scene="${id}"].is-active`);
+      const active = page.locator(`#condominio section[data-scene="${id}"].is-active`);
       await expect(active).toBeAttached();
       await page.waitForTimeout(1000); // entrada (.reveal) termina antes da medida
       const m = await active.evaluate((el) => {

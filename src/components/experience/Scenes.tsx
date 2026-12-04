@@ -22,7 +22,7 @@ import { useExperience, useUi } from './context';
 import { PoiGlyph } from './Stage';
 import { Swatch } from './Swatch';
 import { LandScenes } from './LandScenes';
-import { Doors, Scene } from './SceneFrame';
+import { Scene, Sequence } from './SceneFrame';
 
 export function Scenes() {
   const { study } = useExperience();
@@ -30,7 +30,7 @@ export function Scenes() {
 }
 
 function CondoScenes({ plan }: { plan: Masterplan }) {
-  const { store, lotById, runtime, selectLot, goTo, title, resume } = useExperience();
+  const { store, lotById, runtime, selectLot, goTo, title, resume, aid } = useExperience();
   const selectedId = useUi((s) => s.selectedLotId);
   const spatial = useUi((s) => s.spatial);
   const filters = useUi((s) => s.filters);
@@ -75,11 +75,11 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="territory">
         <div className="copy">
           <p className="eyebrow reveal">Terrenos · estudo conceitual</p>
-          <h1 id="territorio-t" className="display reveal">
+          <h1 id={aid('territorio-t')} className="display reveal">
             O próximo capítulo começa <em>no lugar.</em>
           </h1>
           <p className="lede reveal">Conheça um terreno pelo espaço: chegar, entender o entorno, escolher o lote e imaginar o que pode ser construído.</p>
-          <Doors current="condominium" />
+          <Sequence />
         </div>
       </Scene>
 
@@ -87,7 +87,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="arrival">
         <div className="copy">
           <p className="eyebrow reveal">02 · Chegada</p>
-          <h2 id="chegada-t" className="display reveal">
+          <h2 id={aid('chegada-t')} className="display reveal">
             Uma entrada, <em>tudo em ordem.</em>
           </h2>
           <p className="lede reveal">Portaria com controle de acesso, boulevard arborizado e ruas que levam a cada quadra. A organização aparece antes dos detalhes.</p>
@@ -118,7 +118,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="daily-life">
         <div className="copy">
           <p className="eyebrow reveal">03 · Vida cotidiana</p>
-          <h2 id="cotidiano-t" className="display reveal">
+          <h2 id={aid('cotidiano-t')} className="display reveal">
             O dia a dia <em>a poucos passos.</em>
           </h2>
           <ul className="groups reveal">
@@ -148,7 +148,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="masterplan">
         <div className="copy">
           <p className="eyebrow reveal">04 · Compreender</p>
-          <h2 id="masterplan-t" className="display reveal">
+          <h2 id={aid('masterplan-t')} className="display reveal">
             Cada lote <em>no seu lugar.</em>
           </h2>
           <p className="lede reveal">As ruas orientam a leitura; cor e textura mostram a situação de cada lote. Toque em um lote para abrir a ficha.</p>
@@ -196,7 +196,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="choose">
         <div className="copy">
           <p className="eyebrow reveal">05 · Escolher</p>
-          <h2 id="escolher-t" className="display reveal">
+          <h2 id={aid('escolher-t')} className="display reveal">
             Escolha <em>com calma.</em>
           </h2>
           <p className="lede reveal">A câmera para no lote. Busque pelo código, filtre por situação ou área — a seleção é a mesma no mapa, na lista e no 3D.</p>
@@ -261,7 +261,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="imagine">
         <div className="copy">
           <p className="eyebrow reveal">06 · Imaginar</p>
-          <h2 id="imaginar-t" className="display reveal">
+          <h2 id={aid('imaginar-t')} className="display reveal">
             O terreno vazio, <em>e o que ele pode ser.</em>
           </h2>
           {focusBuilding ? (
@@ -275,7 +275,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
                 <legend className="sr-only">Cenário de construção</legend>
                 {plan.scenarios.map((sc) => (
                   <label key={sc.id} className="scenario">
-                    <input type="radio" name="scenario" value={sc.id} checked={sc.id === scenarioId} onChange={() => store.setState({ scenarioId: sc.id })} />
+                    <input type="radio" name={aid('scenario')} value={sc.id} checked={sc.id === scenarioId} onChange={() => store.setState({ scenarioId: sc.id })} />
                     <span>
                       <b>{sc.title}</b>
                       <span>{sc.summary}</span>
@@ -308,7 +308,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="enter">
         <div className="copy">
           <p className="eyebrow reveal">07 · Entrar</p>
-          <h2 id="entrar-t" className="display reveal">
+          <h2 id={aid('entrar-t')} className="display reveal">
             Por dentro, <em>sem pressa.</em>
           </h2>
           <p className="lede reveal">A cobertura se abre e revela a planta. Para percorrer os ambientes, entre no tour — e volte para a jornada quando quiser.</p>
@@ -329,7 +329,7 @@ function CondoScenes({ plan }: { plan: Masterplan }) {
       <Scene id="conversation">
         <div className="copy summary">
           <p className="eyebrow reveal">08 · Conversar</p>
-          <h2 id="conversar-t" className="display reveal">
+          <h2 id={aid('conversar-t')} className="display reveal">
             Vamos conversar sobre <em>este lote?</em>
           </h2>
           <p className="lede reveal">O atendimento recebe o contexto do que você viu: lote, área e cenário explorado. Sem formulário genérico.</p>

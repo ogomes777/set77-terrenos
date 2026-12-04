@@ -34,10 +34,12 @@ function pickQuality(params: URLSearchParams): QualityTier {
 declare global {
   interface Window {
     __TERRENOS_QA__?: Record<string, unknown>;
+    /** QA na landing: um registro por vertente; __TERRENOS_QA__ aponta para o da vertente na tela. */
+    __TERRENOS_QA_SEGMENTS__?: Record<string, Record<string, unknown>>;
   }
 }
 
-export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | null> }) {
+export function Stage({ runtimeRef, stageRef, warm = true }: { runtimeRef: MutableRefObject<Runtime | null>; stageRef?: MutableRefObject<HTMLDivElement | null>; warm?: boolean }) {
   const api = useExperience();
   const { store, study } = api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,6 +69,12 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
 
   useEffect(() => {
     if (!allowed) return;
+    // na landing, o 3D de uma vertente só é montado quando ela se aproxima da tela
+    if (!warm) {
+      const sp = store.getState().spatial;
+      if (sp === 'ready' || sp === 'loading') store.setState({ spatial: 'pending', loadStep: { done: 0, total: 0, label: '' } });
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ac = new AbortController();
@@ -100,14 +108,18 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
           return;
         }
         runtimeRef.current = rt;
+        rt.setActive(api.isVisible());
         if (qa) {
-          window.__TERRENOS_QA__ = {
+          const entry = {
             store,
             info: () => rt.info(),
             progress: api.getProgress,
             goTo: api.goTo,
             runtime: rt,
+            vertical: study.development.vertical,
           };
+          window.__TERRENOS_QA_SEGMENTS__ = { ...window.__TERRENOS_QA_SEGMENTS__, [study.development.vertical]: entry };
+          if (api.isActive()) window.__TERRENOS_QA__ = entry;
         }
       } catch (err) {
         if (ac.signal.aborted) return;
@@ -120,9 +132,13 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
       ac.abort();
       runtimeRef.current?.dispose();
       runtimeRef.current = null;
-      if (window.__TERRENOS_QA__) delete window.__TERRENOS_QA__;
+      const v = study.development.vertical;
+      if (window.__TERRENOS_QA_SEGMENTS__?.[v]) {
+        if (window.__TERRENOS_QA__ === window.__TERRENOS_QA_SEGMENTS__[v]) delete window.__TERRENOS_QA__;
+        delete window.__TERRENOS_QA_SEGMENTS__[v];
+      }
     };
-  }, [allowed, bootKey, study, store, api, runtimeRef]);
+  }, [allowed, bootKey, study, store, api, runtimeRef, warm]);
 
   const reboot = () => {
     store.setState({ spatial: 'pending', journey: 'boot', spatialMessage: null });
@@ -139,9 +155,10 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
 
   const ready = spatial === 'ready';
   return (
-    <div className={`stage${ready ? ' is-ready' : ''}`} aria-hidden="true" data-spatial={spatial} data-journey={journey} data-vertical={study.development.vertical}>
+    <div ref={stageRef} className={`stage${ready ? ' is-ready' : ''}`} aria-hidden="true" data-spatial={spatial} data-journey={journey} data-vertical={study.development.vertical}>
       <div className="stage-poster" />
-      <canvas key={bootKey} ref={canvasRef} />
+      {/* um canvas novo a cada montagem: o anterior perde o contexto ao desmontar o 3D */}
+      <canvas key={`${bootKey}-${warm ? 'w' : 'c'}`} ref={canvasRef} />
       <div className="stage-vignette" />
       <div className="poi-layer" ref={poiRef}>
         {pois.map((p) =>

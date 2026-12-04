@@ -26,7 +26,8 @@ export function HeaderActions() {
         {cap(vertical.nouns.many)}
         {favCount ? <span className="note"> · {favCount}♥</span> : null}
       </a>
-      <a className="btn btn-primary" href="#conversar">
+      {/* abre o interesse com o contexto da vertente na tela; sem JS, desce até a conversa no fim da página */}
+      <a className="btn btn-primary" href="#conversar" data-action="open-inquiry">
         Conversar
       </a>
     </nav>
@@ -34,7 +35,7 @@ export function HeaderActions() {
 }
 
 export function ModeBar() {
-  const { runtime, store, journey: J, vertical } = useExperience();
+  const { runtime, store, journey: J, vertical, aid } = useExperience();
   const journey = useUi((s) => s.journey);
   const tourStop = useUi((s) => s.tourStop);
   const spatial = useUi((s) => s.spatial);
@@ -62,7 +63,7 @@ export function ModeBar() {
             {spatial === 'lost' ? 'Recarregar cena 3D' : 'Carregar cena 3D'}
           </button>
         )}
-        <a className="btn btn-quiet" href={`#${sceneById(J, J.vertical === 'condominium' ? 'masterplan' : J.chooseScene)?.anchor ?? 'conteudo'}`} style={{ minHeight: 36 }}>
+        <a className="btn btn-quiet" href={`#${aid(sceneById(J, J.vertical === 'condominium' ? 'masterplan' : J.chooseScene)?.anchor ?? 'conteudo')}`} style={{ minHeight: 36 }}>
           Ver mapa
         </a>
         <button type="button" className="btn btn-quiet" style={{ minHeight: 36 }} onClick={() => setDismissed(true)} aria-label="Dispensar aviso">
@@ -117,7 +118,7 @@ export function ModeBar() {
 }
 
 export function ChapterNav() {
-  const { getProgress, journey } = useExperience();
+  const { getProgress, journey, aid, segment } = useExperience();
   const [current, setCurrent] = useState(journey.scenes[0].id);
   useEffect(() => {
     let raf = 0;
@@ -137,12 +138,16 @@ export function ChapterNav() {
   }, [getProgress, journey]);
   return (
     <nav className="chapters" aria-label="Capítulos da jornada">
-      {journey.scenes.map((s) => (
-        <a key={s.id} href={`#${s.anchor}`} aria-current={current === s.id ? 'step' : undefined}>
-          <span>{s.label}</span>
+      {journey.scenes.map((s) => {
+        // na landing, a última faixa das vertentes do meio é a passagem para a seguinte
+        const bridge = s.id === 'conversation' && segment?.next;
+        return (
+        <a key={s.id} href={`#${aid(bridge ? 'a-seguir' : s.anchor)}`} aria-current={current === s.id ? 'step' : undefined}>
+          <span>{bridge ? segment.next!.title : s.label}</span>
           <i aria-hidden="true" />
         </a>
-      ))}
+        );
+      })}
     </nav>
   );
 }

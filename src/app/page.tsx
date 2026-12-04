@@ -1,6 +1,6 @@
-import { Experience } from '@/components/experience/Experience';
-import { DEMO_MASTERPLAN } from '@/adapters/demo/repository';
+import { Landing } from '@/components/experience/Landing';
 
+// Uma landing só: as quatro vertentes em sequência, rolando.
 export default function Home() {
-  return <Experience slug={DEMO_MASTERPLAN.development.slug} />;
+  return <Landing />;
 }

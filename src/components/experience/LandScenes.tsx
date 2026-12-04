@@ -12,7 +12,7 @@ import { buildDoneProgress } from '@/features/journey/shots';
 import { StudyMap } from '@/components/map/StudyMap';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
 import { useExperience, useUi } from './context';
-import { Doors, Scene } from './SceneFrame';
+import { Scene } from './SceneFrame';
 
 const SECTOR_LABEL: Record<SectorUse, string> = {
   sede: 'Sede',
@@ -169,7 +169,7 @@ function ExploreButton({ label = 'Explorar livremente' }: { label?: string }) {
 }
 
 function ScenarioPicker() {
-  const { study, scenarioId, store, spatial, focus } = useLand();
+  const { study, scenarioId, store, spatial, focus, aid } = useLand();
   const construction = useUi((s) => s.constructionMode);
   const options = study.scenarios.filter((s) => s.compatibleLotIds.includes(focus.id));
   return (
@@ -178,7 +178,7 @@ function ScenarioPicker() {
         <legend className="sr-only">Cenário de construção</legend>
         {options.map((sc) => (
           <label key={sc.id} className="scenario">
-            <input type="radio" name="scenario" value={sc.id} checked={sc.id === scenarioId} onChange={() => store.setState({ scenarioId: sc.id })} />
+            <input type="radio" name={aid('scenario')} value={sc.id} checked={sc.id === scenarioId} onChange={() => store.setState({ scenarioId: sc.id })} />
             <span>
               <b>{sc.title}</b>
               <span>{sc.summary}</span>
@@ -216,7 +216,7 @@ function TourButton({ label }: { label: string }) {
 }
 
 function Conversation({ question, extra }: { question: React.ReactNode; extra: string }) {
-  const { study, focus, scenario, store, goTo, resume, vertical, journey } = useLand();
+  const { aid, study, focus, scenario, store, goTo, resume, vertical, journey } = useLand();
   const ctx = useMemo(
     () => ({ vertical: study.development.vertical, development: study.development, lot: focus, scenario, link: resume(focus.id, scenario.id) }),
     [study, focus, scenario, resume],
@@ -226,7 +226,7 @@ function Conversation({ question, extra }: { question: React.ReactNode; extra: s
     <Scene id="conversation">
       <div className="copy summary">
         <p className="eyebrow reveal">08 · Conversar</p>
-        <h2 id="conversar-t" className="display reveal">
+        <h2 id={aid('conversar-t')} className="display reveal">
           {question}
         </h2>
         <p className="lede reveal">O atendimento recebe o contexto do que você viu: vertente, {n.one}, área, cenário e o link para retomar daqui.</p>
@@ -261,25 +261,24 @@ export function LandScenes() {
 
 // ------------------------------------------------------------ natureza e serras
 function NatureScenes() {
-  const { study, published, focus, title, goTo, journey, spatial } = useLand();
+  const { aid, study, published, focus, title, goTo, journey, spatial } = useLand();
   const sb = setbackOf(study);
   return (
     <>
       <Scene id="landscape">
         <div className="copy">
           <p className="eyebrow reveal">Natureza e serras · estudo conceitual</p>
-          <h1 id="paisagem-t" className="display reveal">
+          <h2 id={aid('paisagem-t')} className="display display-lead reveal">
             Antes do terreno, <em>a paisagem.</em>
-          </h1>
+          </h2>
           <p className="lede reveal">Um vale, a serra em camadas e {published.length} terrenos na encosta. Role para chegar devagar.</p>
-          <Doors current="nature" />
         </div>
       </Scene>
 
       <Scene id="horizon">
         <div className="copy">
           <p className="eyebrow reveal">02 · Horizonte</p>
-          <h2 id="horizonte-t" className="display reveal">
+          <h2 id={aid('horizonte-t')} className="display reveal">
             O que se vê <em>daqui.</em>
           </h2>
           <p className="lede reveal">A arquitetura vem depois. Primeiro, a altura do olhar e o horizonte que a casa vai enquadrar.</p>
@@ -290,7 +289,7 @@ function NatureScenes() {
       <Scene id="access">
         <div className="copy">
           <p className="eyebrow reveal">03 · Acesso</p>
-          <h2 id="acesso-t" className="display reveal">
+          <h2 id={aid('acesso-t')} className="display reveal">
             A estrada de terra <em>sobe a encosta.</em>
           </h2>
           <p className="lede reveal">Do portão do estudo até {title(focus)}, a via acompanha o relevo.</p>
@@ -301,7 +300,7 @@ function NatureScenes() {
       <Scene id="plots">
         <div className="copy">
           <p className="eyebrow reveal">04 · Terrenos</p>
-          <h2 id="terrenos-t" className="display reveal">
+          <h2 id={aid('terrenos-t')} className="display reveal">
             {published.length} terrenos, <em>uma encosta.</em>
           </h2>
           <p className="lede reveal">Cada número no relevo é um terreno. A escolha vale no 3D, no mapa e na lista.</p>
@@ -323,7 +322,7 @@ function NatureScenes() {
       <Scene id="relief">
         <div className="copy">
           <p className="eyebrow reveal">05 · Relevo</p>
-          <h2 id="relevo-t" className="display reveal">
+          <h2 id={aid('relevo-t')} className="display reveal">
             O desenho <em>do chão.</em>
           </h2>
           <p className="lede reveal">As curvas de nível mostram como {title(focus)} desce em direção ao vale.</p>
@@ -334,7 +333,7 @@ function NatureScenes() {
       <Scene id="implant">
         <div className="copy">
           <p className="eyebrow reveal">06 · Implantação</p>
-          <h2 id="implantacao-t" className="display reveal">
+          <h2 id={aid('implantacao-t')} className="display reveal">
             Um platô, <em>e a casa sobre ele.</em>
           </h2>
           <p className="lede reveal">O platô aparece, o arame sobe e o volume se completa no mesmo terreno.</p>
@@ -348,7 +347,7 @@ function NatureScenes() {
       <Scene id="porch">
         <div className="copy">
           <p className="eyebrow reveal">07 · Varanda</p>
-          <h2 id="varanda-t" className="display reveal">
+          <h2 id={aid('varanda-t')} className="display reveal">
             Da varanda, <em>o vale inteiro.</em>
           </h2>
           <p className="lede reveal">A cobertura se abre e revela a planta. No tour: fachada, planta, estar e varanda.</p>
@@ -373,25 +372,24 @@ function NatureScenes() {
 
 // ------------------------------------------------------------ áreas industriais
 function IndustrialScenes() {
-  const { study, published, focus, title } = useLand();
+  const { aid, study, published, focus, title } = useLand();
   const sb = setbackOf(study);
   return (
     <>
       <Scene id="context">
         <div className="copy">
           <p className="eyebrow reveal">Áreas industriais · estudo conceitual</p>
-          <h1 id="contexto-t" className="display reveal">
+          <h2 id={aid('contexto-t')} className="display display-lead reveal">
             Uma área se lê <em>pelo que está em volta.</em>
-          </h1>
+          </h2>
           <p className="lede reveal">Planície, rodovia e um núcleo urbano genérico ao fundo. Nenhuma distância real é afirmada.</p>
-          <Doors current="industrial" />
         </div>
       </Scene>
 
       <Scene id="access">
         <div className="copy">
           <p className="eyebrow reveal">02 · Acesso</p>
-          <h2 id="acesso-t" className="display reveal">
+          <h2 id={aid('acesso-t')} className="display reveal">
             Da rodovia <em>ao portão.</em>
           </h2>
           <p className="lede reveal">Trevo, via de acesso e via de frente: o traçado leva até {title(focus)}.</p>
@@ -402,7 +400,7 @@ function IndustrialScenes() {
       <Scene id="frontage">
         <div className="copy">
           <p className="eyebrow reveal">03 · Frente</p>
-          <h2 id="frente-t" className="display reveal">
+          <h2 id={aid('frente-t')} className="display reveal">
             A testada <em>conta.</em>
           </h2>
           <p className="lede reveal">Ao longo da via, a frente da área define docas, portaria e acesso de carga.</p>
@@ -423,7 +421,7 @@ function IndustrialScenes() {
       <Scene id="perimeter">
         <div className="copy">
           <p className="eyebrow reveal">04 · Perímetro</p>
-          <h2 id="perimetro-t" className="display reveal">
+          <h2 id={aid('perimetro-t')} className="display reveal">
             {published.length} áreas, <em>escalas diferentes.</em>
           </h2>
           <p className="lede reveal">O polígono cresce do centro e o nome aparece no chão. A escolha vale no 3D, no mapa e na lista.</p>
@@ -445,7 +443,7 @@ function IndustrialScenes() {
       <Scene id="implant">
         <div className="copy">
           <p className="eyebrow reveal">05 · Implantação</p>
-          <h2 id="implantacao-t" className="display reveal">
+          <h2 id={aid('implantacao-t')} className="display reveal">
             Primeiro o arame, <em>depois o galpão.</em>
           </h2>
           <p className="lede reveal">Docas, pátio de manobra e estacionamento dentro do platô ilustrativo.</p>
@@ -459,7 +457,7 @@ function IndustrialScenes() {
       <Scene id="circulation">
         <div className="copy">
           <p className="eyebrow reveal">06 · Circulação</p>
-          <h2 id="circulacao-t" className="display reveal">
+          <h2 id={aid('circulacao-t')} className="display reveal">
             Carga de um lado, <em>pessoas do outro.</em>
           </h2>
           <p className="lede reveal">Caminhões pelas docas, carros no estacionamento, pedestres pela portaria.</p>
@@ -470,7 +468,7 @@ function IndustrialScenes() {
       <Scene id="overview">
         <div className="copy">
           <p className="eyebrow reveal">07 · Visão geral</p>
-          <h2 id="visao-geral-t" className="display reveal">
+          <h2 id={aid('visao-geral-t')} className="display reveal">
             A ocupação <em>inteira.</em>
           </h2>
           <p className="lede reveal">A cobertura se abre e mostra a planta. No tour: fachada, docas, interior e pátio.</p>
@@ -485,7 +483,7 @@ function IndustrialScenes() {
 
 // ------------------------------------------------------------ grandes áreas
 function EstatesScenes() {
-  const { study, published, focus, title } = useLand();
+  const { aid, study, published, focus, title } = useLand();
   const sb = setbackOf(study);
   const sectors = useMemo(() => {
     const m = new Map<SectorUse, number>();
@@ -497,18 +495,17 @@ function EstatesScenes() {
       <Scene id="territory">
         <div className="copy">
           <p className="eyebrow reveal">Grandes áreas · estudo conceitual</p>
-          <h1 id="territorio-t" className="display reveal">
+          <h2 id={aid('territorio-t')} className="display display-lead reveal">
             Uma propriedade inteira, <em>do limite à sede.</em>
-          </h1>
+          </h2>
           <p className="lede reveal">Colinas, matas, lagos e {published.length} propriedades. A escala vem antes da arquitetura.</p>
-          <Doors current="estates" />
         </div>
       </Scene>
 
       <Scene id="limits">
         <div className="copy">
           <p className="eyebrow reveal">02 · Limites</p>
-          <h2 id="limites-t" className="display reveal">
+          <h2 id={aid('limites-t')} className="display reveal">
             O perímetro <em>se percorre.</em>
           </h2>
           <p className="lede reveal">A borda se desenha e a área aparece em hectares. A escolha vale no 3D, no mapa e na lista.</p>
@@ -531,7 +528,7 @@ function EstatesScenes() {
       <Scene id="sectors">
         <div className="copy">
           <p className="eyebrow reveal">03 · Setores</p>
-          <h2 id="setores-t" className="display reveal">
+          <h2 id={aid('setores-t')} className="display reveal">
             Sede, pasto, mata, <em>lago e apoio.</em>
           </h2>
           <p className="lede reveal">A setorização no chão organiza {title(focus)} em usos.</p>
@@ -552,7 +549,7 @@ function EstatesScenes() {
       <Scene id="access">
         <div className="copy">
           <p className="eyebrow reveal">04 · Acesso</p>
-          <h2 id="acesso-t" className="display reveal">
+          <h2 id={aid('acesso-t')} className="display reveal">
             Da porteira <em>até a sede.</em>
           </h2>
           <p className="lede reveal">A estrada interna atravessa a propriedade até o ponto de implantação.</p>
@@ -563,7 +560,7 @@ function EstatesScenes() {
       <Scene id="implant">
         <div className="copy">
           <p className="eyebrow reveal">05 · Implantação</p>
-          <h2 id="implantacao-t" className="display reveal">
+          <h2 id={aid('implantacao-t')} className="display reveal">
             A sede <em>no seu lugar.</em>
           </h2>
           <p className="lede reveal">O platô aparece, o arame sobe e a construção se completa.</p>
@@ -577,7 +574,7 @@ function EstatesScenes() {
       <Scene id="architecture">
         <div className="copy">
           <p className="eyebrow reveal">06 · Arquitetura</p>
-          <h2 id="arquitetura-t" className="display reveal">
+          <h2 id={aid('arquitetura-t')} className="display reveal">
             De perto, <em>e por dentro.</em>
           </h2>
           <p className="lede reveal">Fachada, corte e planta. No tour: fachada, planta, estar e varanda.</p>
@@ -588,7 +585,7 @@ function EstatesScenes() {
       <Scene id="surroundings">
         <div className="copy">
           <p className="eyebrow reveal">07 · Entorno</p>
-          <h2 id="entorno-t" className="display reveal">
+          <h2 id={aid('entorno-t')} className="display reveal">
             O terreno volta <em>a ser protagonista.</em>
           </h2>
           <p className="lede reveal">Do pasto até o lago, a casa fica pequena na paisagem.</p>

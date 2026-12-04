@@ -103,7 +103,7 @@ describe('estudos de terreno livre (natureza, industrial, grandes áreas)', () =
     const polo = repo.studyBySlug('polo-01')!;
     const a2 = polo.lots.find((l) => l.code === 'A2')!;
     const link = resumeHref(polo, a2.id, 'sc-galpao-adm');
-    expect(link).toBe('/terrenos/industrial?terreno=pl1-a2&cenario=sc-galpao-adm');
+    expect(link).toBe('/?terreno=pl1-a2&cenario=sc-galpao-adm#industrial');
     expect(lotHref(polo, a2.id)).toBe('/empreendimentos/polo-01/areas/pl1-a2');
     // quadra/lote só no condomínio, também na URL da ficha estática
     expect(lotHref(repo.studyBySlug('fazenda-01')!, 'fz1-p2')).toBe('/empreendimentos/fazenda-01/propriedades/fz1-p2');

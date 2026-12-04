@@ -53,7 +53,7 @@ export function SiteFooter() {
           <ul>
             {VERTICALS.map((v) => (
               <li key={v.id}>
-                <Link href={experiencePath(v.id)}>{v.title}</Link> <span className="note">· jornada navegável</span>
+                <Link href={experiencePath(v.id)}>{v.title}</Link> <span className="note">· nesta página</span>
               </li>
             ))}
           </ul>

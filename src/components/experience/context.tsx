@@ -28,6 +28,21 @@ export interface ExperienceApi {
   goTo(progress: number): void;
   openInquiry(lotId?: string | null): void;
   qa: boolean;
+  /** Id de âncora único na página: na landing, as vertentes depois da primeira levam o slug como prefixo. */
+  aid(anchor: string): string;
+  /** Posição na landing contínua (null numa página com uma vertente só). */
+  segment: SegmentInfo | null;
+  /** Esta vertente está no meio da tela (sempre true numa página com uma vertente só). */
+  isActive(): boolean;
+  /** O palco desta vertente aparece na tela (desenha o 3D). */
+  isVisible(): boolean;
+}
+
+export interface SegmentInfo {
+  index: number;
+  count: number;
+  /** Vertente que vem logo abaixo; null na última. */
+  next: VerticalInfo | null;
 }
 
 export const ExperienceContext = createContext<ExperienceApi | null>(null);

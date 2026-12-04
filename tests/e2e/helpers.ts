@@ -13,17 +13,20 @@ export function trackErrors(page: Page) {
   return errors;
 }
 
-export async function waitSpatial(page: Page) {
-  await expect(page.locator('.stage')).toHaveAttribute('data-spatial', /ready|unsupported|error/, { timeout: 60_000 });
-  return page.locator('.stage').getAttribute('data-spatial');
+/** Landing contínua: cada vertente tem o seu palco (`.stage[data-vertical]`) e o seu bloco (`#<slug>`). */
+export const stageOf = (page: Page, vertical = 'condominium') => page.locator(`.stage[data-vertical="${vertical}"]`);
+
+export async function waitSpatial(page: Page, vertical = 'condominium') {
+  await expect(stageOf(page, vertical)).toHaveAttribute('data-spatial', /ready|unsupported|error/, { timeout: 90_000 });
+  return stageOf(page, vertical).getAttribute('data-spatial');
 }
 
-export async function scrollToProgress(page: Page, p: number) {
-  await page.evaluate((p) => {
-    const el = document.getElementById('conteudo')!;
+export async function scrollToProgress(page: Page, p: number, root = 'condominio') {
+  await page.evaluate(([p, root]) => {
+    const el = document.getElementById(root as string)!;
     const r = el.getBoundingClientRect();
-    window.scrollTo({ top: r.top + window.scrollY + p * (r.height - window.innerHeight), behavior: 'instant' as ScrollBehavior });
-  }, p);
+    window.scrollTo({ top: r.top + window.scrollY + (p as number) * (r.height - window.innerHeight), behavior: 'instant' as ScrollBehavior });
+  }, [p, root] as const);
 }
 
 /**
@@ -36,27 +39,29 @@ export async function scrollToProgress(page: Page, p: number) {
  * Rolar para 45% da seção no DOM não serve: a seção tem altura faixa × vh, mas o progresso divide por
  * (altura − janela), e nas cenas finais o ponto cai na cena seguinte, conforme a altura da janela.
  */
-export async function scrollToSceneMid(page: Page, id: string) {
-  await page.evaluate((id) => {
-    const secs = [...document.querySelectorAll<HTMLElement>('section[data-scene]')];
+export async function scrollToSceneMid(page: Page, id: string, root = 'condominio') {
+  await page.evaluate(([id, root]) => {
+    const secs = [...document.getElementById(root)!.querySelectorAll<HTMLElement>('section[data-scene]')];
     const vh = (el: HTMLElement) => parseFloat(el.style.height || el.style.minHeight);
     const total = secs.reduce((a, el) => a + vh(el), 0);
     const i = secs.findIndex((el) => el.dataset.scene === id);
     const before = secs.slice(0, i).reduce((a, el) => a + vh(el), 0);
     const p = (before + vh(secs[i]) * 0.45) / total;
-    const j = document.getElementById('conteudo')!.getBoundingClientRect();
+    const j = document.getElementById(root)!.getBoundingClientRect();
     window.scrollTo({ top: j.top + window.scrollY + p * (j.height - window.innerHeight), behavior: 'instant' as ScrollBehavior });
-  }, id);
+  }, [id, root] as const);
 }
 
-export async function sceneTextBottoms(page: Page) {
-  const scenes = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('section[data-scene]')].map((el) => el.dataset.scene!).filter((id) => id !== 'conversation'),
-  );
+/** Cenas com texto fixo de um bloco (a faixa da conversa fica de fora: no fim é formulário, no meio é passagem). */
+export const sceneIds = (page: Page, root = 'condominio') =>
+  page.evaluate((root) => [...document.getElementById(root)!.querySelectorAll<HTMLElement>('section[data-scene]')].map((el) => el.dataset.scene!).filter((id) => id !== 'conversation'), root);
+
+export async function sceneTextBottoms(page: Page, root = 'condominio') {
+  const scenes = await sceneIds(page, root);
   const out: { id: string; bottom: number; limit: number }[] = [];
   for (const id of scenes) {
-    await scrollToSceneMid(page, id);
-    const active = page.locator(`section[data-scene="${id}"].is-active`);
+    await scrollToSceneMid(page, id, root);
+    const active = page.locator(`#${root} section[data-scene="${id}"].is-active`);
     await expect(active).toBeAttached();
     await page.waitForTimeout(1300); // entrada (.reveal, 0,8 s + atraso) termina antes da medida
     const m = await active.evaluate((el) => {

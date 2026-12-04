@@ -58,7 +58,7 @@ src/adapters/                 repositório/estoque (demo isolado em adapters/dem
 src/features/                 seleção (store), jornada (máquina, cenas, POIs), interesse
 src/spatial/                  runtime 3D sob demanda: relevo, mundo, câmera, atmosfera
 src/components/               experiência, mapa SVG, formulário, interface
-src/app/                      rotas: /, /terrenos/[vertente], /empreendimentos/[slug], /empreendimentos/[slug]/[segmento]/[id] (lotes no condomínio; terrenos, areas, propriedades nas outras)
+src/app/                      rotas: / (landing contínua com as quatro vertentes em sequência), /terrenos/[vertente] (redireciona para /#<vertente>), /empreendimentos/[slug], /empreendimentos/[slug]/[segmento]/[id] (lotes no condomínio; terrenos, areas, propriedades nas outras)
 tests/unit, tests/e2e         Vitest e Playwright
 docs/briefing/                pacote de arquitetura e referências (fonte das decisões)
 ```
