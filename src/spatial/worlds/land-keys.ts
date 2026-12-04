@@ -100,9 +100,11 @@ function natureKeys(study: LandStudy, f: Frame, house: HouseBuild | null, route:
   ];
   if (house) {
     const a = house.anchors;
-    keys.push(k(0.78, 'porch', a.terrace.eye.clone(), a.terrace.target.clone(), 52, 0.08));
-    keys.push(k(0.835, 'porch', a.plan.eye.clone(), a.plan.target.clone(), 44, 0.1));
-    keys.push(k(0.875, 'porch', a.living.eye.clone(), a.living.target.clone(), 56, 0.08));
+    // varanda → planta (pausa no meio da cena, com a cobertura já aberta) → estar
+    keys.push(k(0.765, 'porch', a.terrace.eye.clone(), a.terrace.target.clone(), 52, 0.08));
+    keys.push(k(0.8, 'porch', a.plan.eye.clone(), a.plan.target.clone(), 44, 0.1));
+    keys.push(k(0.845, 'porch', a.plan.eye.clone(), a.plan.target.clone(), 44, 0.1));
+    keys.push(k(0.88, 'porch', a.living.eye.clone(), a.living.target.clone(), 56, 0.08));
   } else keys.push(k(0.8, 'porch', rel(f, 16, 4, 2), rel(f, 200, 0, 20), 46, 0.08));
   // conversa: a casa pequena na paisagem
   // casa no alto-centro do quadro: texto à esquerda e formulário à direita ficam livres

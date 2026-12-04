@@ -81,7 +81,7 @@ function chale(P: Parts, g: number): TypologyOut {
   return {
     anchors: {
       facade: { eye: [10.5, 1.2, 25], target: [-0.5, 3.6, 4] },
-      plan: { eye: [3, 19, 16], target: [0, 0, 3.5] },
+      plan: { eye: [4, 24, 20], target: [0, 0, 3] },
       living: { eye: [3.2, 1.6, z0 + 1.4], target: [-1.2, 1.3, 30] },
       terrace: { eye: [-5.2, 1.7, z1 + 3.0], target: [9, -1.5, 60] },
     },
