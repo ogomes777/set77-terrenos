@@ -3,7 +3,7 @@
 export const SITE = {
   workingName: 'TERRENOS',
   studio: 'SET77 Labs',
-  version: '0.1.0',
+  version: '0.2.0',
   dataMode: 'demo' as 'demo' | 'live',
   /** Número comercial no formato internacional (ex.: 5511999999999). Vazio = não configurado. */
   whatsappNumber: null as string | null,

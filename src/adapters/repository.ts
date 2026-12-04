@@ -1,12 +1,16 @@
-import type { DataState, Lot, LotStatus, Masterplan } from '@/domain/types';
+import type { DataState, Lot, LotStatus, Masterplan, Study } from '@/domain/types';
 import { demoRepository, demoInventory } from './demo/repository';
 import { SITE } from '@/config/site';
 
 /** Leitura do cadastro (conteúdo publicado). Não conhece Three.js. */
 export interface PropertyRepository {
+  /** Estudo navegável de qualquer vertente (condomínio ou terreno livre). */
+  studyBySlug(slug: string): Study | null;
+  allStudies(): Study[];
   masterplanBySlug(slug: string): Masterplan | null;
   allMasterplans(): Masterplan[];
-  lotById(id: string): { lot: Lot; masterplan: Masterplan } | null;
+  /** Mesmo ID em mapa, lista, ficha, 3D e URL. */
+  lotById(id: string): { lot: Lot; study: Study } | null;
 }
 
 export interface InventorySnapshot {

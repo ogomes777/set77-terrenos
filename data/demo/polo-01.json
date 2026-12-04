@@ -1,0 +1,614 @@
+{
+ "schema": "terrenos.land/1",
+ "disclaimer": "Estudo conceitual com geometria e dados fictícios. Não representa terreno, matrícula, estoque, preço, zoneamento ou aprovação real.",
+ "development": {
+  "id": "pl1",
+  "slug": "polo-01",
+  "title": "Polo 01 — Áreas industriais",
+  "shortTitle": "Polo 01",
+  "vertical": "industrial",
+  "concept": true,
+  "lotIds": [
+   "pl1-a1",
+   "pl1-a2",
+   "pl1-a3",
+   "pl1-a4"
+  ],
+  "geometry": {
+   "uri": null,
+   "crs": null,
+   "origin": null,
+   "unit": "m",
+   "frame": "plano local conceitual (x leste, y norte)"
+  },
+  "provenance": {
+   "source": "Dataset demonstrativo TERRENOS (fictício)",
+   "revision": "demo-2026-12-03.2",
+   "verifiedAt": null,
+   "concept": true
+  },
+  "featuredLotId": "pl1-a2"
+ },
+ "land": {
+  "profile": "plain",
+  "extent": {
+   "x0": -900,
+   "y0": -700,
+   "x1": 900,
+   "y1": 820
+  },
+  "relief": {
+   "undulation": 5,
+   "highwayA": -500,
+   "highwayB": 0.1
+  },
+  "roads": [
+   {
+    "id": "rodovia",
+    "kind": "highway",
+    "width": 30,
+    "points": [
+     [
+      -2600,
+      -760
+     ],
+     [
+      -1800,
+      -680
+     ],
+     [
+      -1000,
+      -600
+     ],
+     [
+      -500,
+      -550
+     ],
+     [
+      -320,
+      -532
+     ],
+     [
+      -120,
+      -512
+     ],
+     [
+      300,
+      -470
+     ],
+     [
+      900,
+      -410
+     ],
+     [
+      1700,
+      -330
+     ],
+     [
+      2600,
+      -240
+     ]
+    ]
+   },
+   {
+    "id": "acesso",
+    "kind": "paved",
+    "width": 12,
+    "points": [
+     [
+      -320,
+      -498
+     ],
+     [
+      -320,
+      -420
+     ],
+     [
+      -320,
+      -300
+     ],
+     [
+      -320,
+      -170
+     ]
+    ]
+   },
+   {
+    "id": "alca-oeste",
+    "kind": "paved",
+    "width": 8,
+    "points": [
+     [
+      -560,
+      -548
+     ],
+     [
+      -430,
+      -517
+     ],
+     [
+      -345,
+      -474.5
+     ],
+     [
+      -322,
+      -420
+     ]
+    ]
+   },
+   {
+    "id": "alca-leste",
+    "kind": "paved",
+    "width": 8,
+    "points": [
+     [
+      -80,
+      -500
+     ],
+     [
+      -210,
+      -495
+     ],
+     [
+      -295,
+      -469.5
+     ],
+     [
+      -318,
+      -420
+     ]
+    ]
+   },
+   {
+    "id": "via-frente",
+    "kind": "paved",
+    "width": 14,
+    "points": [
+     [
+      -327,
+      -160
+     ],
+     [
+      -100,
+      -160
+     ],
+     [
+      200,
+      -160
+     ],
+     [
+      500,
+      -160
+     ],
+     [
+      780,
+      -160
+     ]
+    ]
+   },
+   {
+    "id": "via-interna",
+    "kind": "paved",
+    "width": 12,
+    "points": [
+     [
+      395,
+      -153
+     ],
+     [
+      395,
+      100
+     ],
+     [
+      395,
+      300
+     ],
+     [
+      395,
+      540
+     ]
+    ]
+   },
+   {
+    "id": "estrada-rural",
+    "kind": "dirt",
+    "width": 6,
+    "points": [
+     [
+      780,
+      -160
+     ],
+     [
+      1000,
+      -60
+     ],
+     [
+      1250,
+      160
+     ],
+     [
+      1500,
+      420
+     ],
+     [
+      1700,
+      640
+     ]
+    ]
+   }
+  ],
+  "water": [],
+  "setbackRule": {
+   "front": 15,
+   "side": 10,
+   "back": 10,
+   "source": null,
+   "note": "Afastamentos demonstrativos; zoneamento, taxa de ocupação e infraestrutura reais dependem de consulta oficial."
+  },
+  "landmarks": [
+   {
+    "id": "trevo",
+    "label": "Trevo de acesso (estudo)",
+    "x": -320,
+    "y": -492
+   }
+  ],
+  "town": {
+   "cx": 1750,
+   "cy": 1250,
+   "r": 560
+  }
+ },
+ "lots": [
+  {
+   "id": "pl1-a1",
+   "developmentId": "pl1",
+   "block": null,
+   "code": "A1",
+   "number": 1,
+   "label": "Frente Oeste",
+   "areaM2": 88374,
+   "frontageM": 290,
+   "depthM": 312,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     -300,
+     -140
+    ],
+    [
+     -10,
+     -140
+    ],
+    [
+     -14,
+     172
+    ],
+    [
+     -296,
+     166
+    ]
+   ],
+   "centroid": [
+    -154.53,
+    13.78
+   ],
+   "frontMid": [
+    -155,
+    -140
+   ],
+   "frontDir": [
+    0,
+    -1
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-galpao-logistico",
+    "sc-galpao-adm",
+    "sc-modulos"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": -154.53,
+    "y": 23.78,
+    "facing": [
+     0,
+     -1
+    ],
+    "pad": {
+     "w": 230,
+     "d": 200
+    }
+   }
+  },
+  {
+   "id": "pl1-a2",
+   "developmentId": "pl1",
+   "block": null,
+   "code": "A2",
+   "number": 2,
+   "label": "Frente Central",
+   "areaM2": 110105,
+   "frontageM": 365,
+   "depthM": 302,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     10,
+     -140
+    ],
+    [
+     375,
+     -140
+    ],
+    [
+     371,
+     162
+    ],
+    [
+     14,
+     168
+    ]
+   ],
+   "centroid": [
+    191.9,
+    11.94
+   ],
+   "frontMid": [
+    192.5,
+    -140
+   ],
+   "frontDir": [
+    0,
+    -1
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-galpao-logistico",
+    "sc-galpao-adm",
+    "sc-modulos"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": 191.9,
+    "y": 21.94,
+    "facing": [
+     0,
+     -1
+    ],
+    "pad": {
+     "w": 230,
+     "d": 200
+    }
+   }
+  },
+  {
+   "id": "pl1-a3",
+   "developmentId": "pl1",
+   "block": null,
+   "code": "A3",
+   "number": 3,
+   "label": "Frente Leste",
+   "areaM2": 107412,
+   "frontageM": 330,
+   "depthM": 336,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     415,
+     -140
+    ],
+    [
+     745,
+     -140
+    ],
+    [
+     736,
+     196
+    ],
+    [
+     419,
+     188
+    ]
+   ],
+   "centroid": [
+    579.42,
+    24.9
+   ],
+   "frontMid": [
+    580,
+    -140
+   ],
+   "frontDir": [
+    0,
+    -1
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-galpao-logistico",
+    "sc-galpao-adm",
+    "sc-modulos"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": 579.42,
+    "y": 34.9,
+    "facing": [
+     0,
+     -1
+    ],
+    "pad": {
+     "w": 230,
+     "d": 200
+    }
+   }
+  },
+  {
+   "id": "pl1-a4",
+   "developmentId": "pl1",
+   "block": null,
+   "code": "A4",
+   "number": 4,
+   "label": "Fundos",
+   "areaM2": 213754,
+   "frontageM": 326,
+   "depthM": 671,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     -296,
+     206
+    ],
+    [
+     375,
+     202
+    ],
+    [
+     375,
+     528
+    ],
+    [
+     -290,
+     520
+    ]
+   ],
+   "centroid": [
+    43.09,
+    363.76
+   ],
+   "frontMid": [
+    375,
+    365
+   ],
+   "frontDir": [
+    1,
+    0
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-galpao-logistico",
+    "sc-galpao-adm",
+    "sc-modulos"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": 33.09,
+    "y": 363.76,
+    "facing": [
+     1,
+     0
+    ],
+    "pad": {
+     "w": 230,
+     "d": 200
+    }
+   }
+  }
+ ],
+ "buildings": [],
+ "scenarios": [
+  {
+   "id": "sc-galpao-logistico",
+   "title": "Galpão logístico",
+   "summary": "Um galpão de 150 × 80 m com docas, pátio de manobra e estacionamento.",
+   "floors": 1,
+   "modelUri": null,
+   "footprintM2": null,
+   "builtAreaM2": 12000,
+   "conceptual": true,
+   "compatibleLotIds": [
+    "pl1-a1",
+    "pl1-a2",
+    "pl1-a3",
+    "pl1-a4"
+   ],
+   "restrictionsSource": null,
+   "typology": "galpao-logistico"
+  },
+  {
+   "id": "sc-galpao-adm",
+   "title": "Galpão com administrativo",
+   "summary": "Galpão de 110 × 70 m, bloco administrativo de dois pavimentos e portaria.",
+   "floors": 2,
+   "modelUri": null,
+   "footprintM2": null,
+   "builtAreaM2": 8820,
+   "conceptual": true,
+   "compatibleLotIds": [
+    "pl1-a1",
+    "pl1-a2",
+    "pl1-a3",
+    "pl1-a4"
+   ],
+   "restrictionsSource": null,
+   "typology": "galpao-adm"
+  },
+  {
+   "id": "sc-modulos",
+   "title": "Dois galpões modulares",
+   "summary": "Dois módulos de 100 × 55 m com pátio compartilhado entre eles.",
+   "floors": 1,
+   "modelUri": null,
+   "footprintM2": null,
+   "builtAreaM2": 11000,
+   "conceptual": true,
+   "compatibleLotIds": [
+    "pl1-a1",
+    "pl1-a2",
+    "pl1-a3",
+    "pl1-a4"
+   ],
+   "restrictionsSource": null,
+   "typology": "galpao-modulos"
+  }
+ ],
+ "sectors": []
+}

@@ -2,15 +2,16 @@
 // Camadas pequenas da jornada: ações do cabeçalho, barra de modo (explorar/tour),
 // carregamento, capítulos, aviso, região viva e diálogo de interesse.
 import { useEffect, useMemo, useState } from 'react';
-import { SCENES, sceneAt } from '@/features/journey/shots';
+import { sceneAt, sceneById } from '@/features/journey/shots';
+import { studyHref } from '@/domain/study';
 import { CloseButton, Dialog } from '@/components/ui/Dialog';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
 import { useExperience, useUi } from './context';
 
-const TOUR_LABELS = ['Fachada', 'Planta', 'Estar', 'Quintal'];
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export function HeaderActions() {
-  const { plan, store } = useExperience();
+  const { study, vertical, store } = useExperience();
   const spatial = useUi((s) => s.spatial);
   const night = useUi((s) => s.timeOfDay === 'night');
   const favCount = useUi((s) => s.favorites.length);
@@ -21,8 +22,9 @@ export function HeaderActions() {
           {night ? 'Noite' : 'Dia'}
         </button>
       )}
-      <a className="btn btn-quiet" href={`/empreendimentos/${plan.development.slug}#lotes`} data-action="open-browser">
-        Lotes{favCount ? <span className="note"> · {favCount}♥</span> : null}
+      <a className="btn btn-quiet" href={`${studyHref(study)}#lotes`} data-action="open-browser">
+        {cap(vertical.nouns.many)}
+        {favCount ? <span className="note"> · {favCount}♥</span> : null}
       </a>
       <a className="btn btn-primary" href="#conversar">
         Conversar
@@ -32,7 +34,7 @@ export function HeaderActions() {
 }
 
 export function ModeBar() {
-  const { runtime, store } = useExperience();
+  const { runtime, store, journey: J, vertical } = useExperience();
   const journey = useUi((s) => s.journey);
   const tourStop = useUi((s) => s.tourStop);
   const spatial = useUi((s) => s.spatial);
@@ -60,7 +62,7 @@ export function ModeBar() {
             {spatial === 'lost' ? 'Recarregar cena 3D' : 'Carregar cena 3D'}
           </button>
         )}
-        <a className="btn btn-quiet" href="#masterplan" style={{ minHeight: 36 }}>
+        <a className="btn btn-quiet" href={`#${sceneById(J, J.vertical === 'condominium' ? 'masterplan' : J.chooseScene)?.anchor ?? 'conteudo'}`} style={{ minHeight: 36 }}>
           Ver mapa
         </a>
         <button type="button" className="btn btn-quiet" style={{ minHeight: 36 }} onClick={() => setDismissed(true)} aria-label="Dispensar aviso">
@@ -86,7 +88,7 @@ export function ModeBar() {
           Recentrar
         </button>
         <button type="button" className="btn btn-quiet" onClick={() => store.setState({ browserOpen: true })}>
-          Lotes
+          {cap(vertical.nouns.many)}
         </button>
         <span className="hint">Arraste para girar · role ou pinça para aproximar · Esc volta</span>
       </div>
@@ -95,12 +97,12 @@ export function ModeBar() {
   if (journey === 'tour' || journey === 'enteringTour' || journey === 'leavingTour') {
     const busy = journey !== 'tour';
     return (
-      <div className="modebar" role="toolbar" aria-label="Tour da casa" data-testid="tour-bar">
+      <div className="modebar" role="toolbar" aria-label={vertical.id === 'industrial' ? 'Tour da instalação' : 'Tour da casa'} data-testid="tour-bar">
         <button type="button" className="icon-btn" aria-label="Ambiente anterior" onClick={() => runtime()?.tourGo(tourStop - 1)} disabled={busy}>
           ‹
         </button>
         <span className="hint" aria-live="polite" style={{ minWidth: 110, textAlign: 'center', fontWeight: 600, color: 'var(--ink)' }}>
-          {TOUR_LABELS[tourStop]} · {tourStop + 1}/{TOUR_LABELS.length}
+          {J.tourLabels[tourStop]} · {tourStop + 1}/{J.tourLabels.length}
         </span>
         <button type="button" className="icon-btn" aria-label="Próximo ambiente" onClick={() => runtime()?.tourGo(tourStop + 1)} disabled={busy}>
           ›
@@ -115,13 +117,13 @@ export function ModeBar() {
 }
 
 export function ChapterNav() {
-  const { getProgress } = useExperience();
-  const [current, setCurrent] = useState('territory');
+  const { getProgress, journey } = useExperience();
+  const [current, setCurrent] = useState(journey.scenes[0].id);
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      setCurrent(sceneAt(getProgress()).id);
+      setCurrent(sceneAt(journey, getProgress()).id);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -132,10 +134,10 @@ export function ChapterNav() {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [getProgress]);
+  }, [getProgress, journey]);
   return (
     <nav className="chapters" aria-label="Capítulos da jornada">
-      {SCENES.map((s) => (
+      {journey.scenes.map((s) => (
         <a key={s.id} href={`#${s.anchor}`} aria-current={current === s.id ? 'step' : undefined}>
           <span>{s.label}</span>
           <i aria-hidden="true" />
@@ -166,21 +168,22 @@ export function Notice({ text, onClose }: { text: string; onClose: () => void })
 }
 
 export function InquiryDialog() {
-  const { plan, store, lotById } = useExperience();
+  const { study, vertical, store, lotById, resume } = useExperience();
   const open = useUi((s) => s.inquiryOpen);
   const id = useUi((s) => s.selectedLotId);
   const scenarioId = useUi((s) => s.scenarioId);
   const lot = (id ? lotById.get(id) : null) ?? null;
   const ctx = useMemo(() => {
-    const building = lot ? plan.buildings.find((b) => b.lotId === lot.id) : null;
+    const building = lot ? study.buildings.find((b) => b.lotId === lot.id) : null;
+    const scenario = lot && !building ? study.scenarios.find((s) => s.id === scenarioId) ?? null : null;
     return {
-      vertical: plan.development.vertical,
-      development: plan.development,
+      vertical: study.development.vertical,
+      development: study.development,
       lot,
-      scenario: lot && !building ? plan.scenarios.find((s) => s.id === scenarioId) ?? null : null,
-      link: lot ? `/empreendimentos/${plan.development.slug}/lotes/${lot.id}` : `/empreendimentos/${plan.development.slug}`,
+      scenario,
+      link: resume(lot?.id ?? null, scenario?.id ?? null),
     };
-  }, [plan, lot, scenarioId]);
+  }, [study, lot, scenarioId, resume]);
   const close = () => store.setState({ inquiryOpen: false });
   return (
     <Dialog open={open} onClose={close} labelledBy="inquiry-dialog-title" testId="inquiry-dialog">
@@ -190,7 +193,7 @@ export function InquiryDialog() {
         </p>
         <CloseButton onClick={close} label="Fechar" />
       </div>
-      <InquiryForm ctx={ctx} heading={lot ? 'Conversar sobre este lote' : 'Conversar sobre o estudo'} autoFocus />
+      <InquiryForm ctx={ctx} heading={lot ? `Conversar sobre ${vertical.nouns.this}` : 'Conversar sobre o estudo'} autoFocus />
     </Dialog>
   );
 }

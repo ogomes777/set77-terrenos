@@ -3,7 +3,7 @@
 // demanda depois do primeiro paint; sem WebGL (ou com economia de dados) a
 // jornada segue com pôster, mapa 2D e lista.
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { buildPois } from '@/features/journey/pois';
+import { buildMarkers } from '@/features/journey/pois';
 import { transition } from '@/features/journey/machine';
 import type { QualityTier } from '@/features/selection/store';
 import type { Runtime } from '@/spatial/runtime';
@@ -39,14 +39,14 @@ declare global {
 
 export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | null> }) {
   const api = useExperience();
-  const { store, plan } = api;
+  const { store, study } = api;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const poiRef = useRef<HTMLDivElement>(null);
   const [bootKey, setBootKey] = useState(0);
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const spatial = useUi((s) => s.spatial);
   const journey = useUi((s) => s.journey);
-  const pois = useRef(buildPois(plan)).current;
+  const pois = useRef(buildMarkers(study)).current;
 
   // decide se a cena 3D pode carregar
   useEffect(() => {
@@ -80,7 +80,7 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
         if (ac.signal.aborted) return;
         const rt = await mod.createRuntime({
           canvas,
-          plan,
+          study,
           store,
           getProgress: api.getProgress,
           poiLayer: poiRef.current,
@@ -122,7 +122,7 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
       runtimeRef.current = null;
       if (window.__TERRENOS_QA__) delete window.__TERRENOS_QA__;
     };
-  }, [allowed, bootKey, plan, store, api, runtimeRef]);
+  }, [allowed, bootKey, study, store, api, runtimeRef]);
 
   const reboot = () => {
     store.setState({ spatial: 'pending', journey: 'boot', spatialMessage: null });
@@ -139,25 +139,28 @@ export function Stage({ runtimeRef }: { runtimeRef: MutableRefObject<Runtime | n
 
   const ready = spatial === 'ready';
   return (
-    <div className={`stage${ready ? ' is-ready' : ''}`} aria-hidden="true" data-spatial={spatial} data-journey={journey}>
+    <div className={`stage${ready ? ' is-ready' : ''}`} aria-hidden="true" data-spatial={spatial} data-journey={journey} data-vertical={study.development.vertical}>
       <div className="stage-poster" />
       <canvas key={bootKey} ref={canvasRef} />
       <div className="stage-vignette" />
       <div className="poi-layer" ref={poiRef}>
-        {pois.map((p) => (
-          <div className="poi" data-poi={p.id} key={p.id}>
-            <button
-              type="button"
-              className="poi-dot"
-              tabIndex={-1}
-              aria-label={p.label}
-              onClick={() => runtimeRef.current?.focusPoi(p.id)}
-            >
-              <PoiGlyph group={p.group} />
-            </button>
-            <span className="poi-label">{p.label}</span>
-          </div>
-        ))}
+        {pois.map((p) =>
+          p.kind === 'parcel' ? (
+            <div className="poi poi-parcel" data-poi={p.id} data-lot={p.lotId} key={p.id}>
+              <button type="button" className="parcel-tag" tabIndex={-1} aria-label={p.label} onClick={() => p.lotId && api.selectLot(p.lotId, { open: true })}>
+                <b>{p.label}</b>
+                {p.sub && <span>{p.sub}</span>}
+              </button>
+            </div>
+          ) : (
+            <div className={`poi${p.kind === 'landmark' ? ' poi-landmark' : ''}`} data-poi={p.id} key={p.id}>
+              <button type="button" className="poi-dot" tabIndex={-1} aria-label={p.label} onClick={() => runtimeRef.current?.focusPoi(p.id)}>
+                <PoiGlyph group={p.group} />
+              </button>
+              <span className="poi-label">{p.label}</span>
+            </div>
+          ),
+        )}
       </div>
     </div>
   );
@@ -195,6 +198,13 @@ export function PoiGlyph({ group }: { group: string }) {
       return (
         <svg {...common}>
           <path d="M2 8h12M4 5.5v5M12 5.5v5M2.2 6.8v2.4M13.8 6.8v2.4" />
+        </svg>
+      );
+    case 'landmark':
+      return (
+        <svg {...common}>
+          <path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 10-9 0c0 3.8 4.5 8 4.5 8z" />
+          <circle cx="8" cy="6.5" r="1.6" />
         </svg>
       );
     case 'infancia':

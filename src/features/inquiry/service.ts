@@ -3,8 +3,8 @@
 // mensagem preparada quando houver número configurado (nunca envia sozinho).
 import { SITE, contactConfigured } from '@/config/site';
 import type { ConstructionScenario, Development, InquiryInput, InquiryResult, Lot, Vertical } from '@/domain/types';
-import { formatArea, lotTitle } from '@/domain/lots';
-import { verticalById } from '@/domain/verticals';
+import { formatArea } from '@/domain/lots';
+import { parcelTitle, verticalById } from '@/domain/verticals';
 
 export type InquiryErrors = Partial<Record<'name' | 'replyTo' | 'message', string>>;
 
@@ -38,12 +38,13 @@ export function validateInquiry(v: { name: string; replyTo: string; message: str
 export function buildSummary(ctx: InquiryContext, extra?: { message?: string }): string {
   const parts: string[] = [];
   if (ctx.lot && ctx.development) {
-    parts.push(`Tenho interesse no ${ctx.development.title}, ${lotTitle(ctx.lot)} (código ${ctx.lot.code}, ${formatArea(ctx.lot.areaM2)}), visto em ${ctx.link}.`);
+    parts.push(`Tenho interesse no ${ctx.development.title}, ${parcelTitle(ctx.lot, ctx.vertical)} (código ${ctx.lot.code}, ID ${ctx.lot.id}, ${formatArea(ctx.lot.areaM2)}), visto em ${ctx.link}.`);
   } else if (ctx.development) {
     parts.push(`Tenho interesse no ${ctx.development.title}, visto em ${ctx.link}.`);
   } else {
     parts.push(`Tenho interesse em terrenos da vertente ${verticalById(ctx.vertical).title}, visto em ${ctx.link}.`);
   }
+  if (ctx.development) parts.push(`Vertente: ${verticalById(ctx.vertical).title}.`);
   parts.push('Gostaria de conhecer as condições e agendar uma apresentação.');
   if (ctx.scenario) parts.push(`Cenário explorado: ${ctx.scenario.title}, visualização conceitual.`);
   if (ctx.development?.concept) parts.push('(Estudo conceitual com dados fictícios.)');

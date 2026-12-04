@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MAX_COMPARE, createStore, initialUiState, toggleCompare, toggleFavorite } from '@/features/selection/store';
 import { cameraOwnerFor, transition, type JourneyState } from '@/features/journey/machine';
-import { CONSTRUCTION_RANGE, CUTAWAY_RANGE, SCENES, sceneAt } from '@/features/journey/shots';
+import { JOURNEYS, buildDoneProgress, sceneAt } from '@/features/journey/shots';
 
 describe('store de seleção', () => {
   it('não notifica quando nada muda', () => {
@@ -46,18 +46,45 @@ describe('máquina da jornada', () => {
   });
 });
 
-describe('registro de cenas', () => {
-  it('faixas contíguas de 0 a 1', () => {
-    expect(SCENES[0].range[0]).toBe(0);
-    expect(SCENES[SCENES.length - 1].range[1]).toBe(1);
-    for (let i = 1; i < SCENES.length; i++) expect(SCENES[i].range[0]).toBe(SCENES[i - 1].range[1]);
-    expect(sceneAt(0).id).toBe('territory');
-    expect(sceneAt(1).id).toBe('conversation');
-    expect(sceneAt(0.6).id).toBe('choose');
+describe('registro de cenas por vertente', () => {
+  const all = Object.values(JOURNEYS);
+  it('quatro jornadas, faixas contíguas de 0 a 1', () => {
+    expect(all.map((j) => j.vertical).sort()).toEqual(['condominium', 'estates', 'industrial', 'nature']);
+    for (const J of all) {
+      const S = J.scenes;
+      expect(S[0].range[0]).toBe(0);
+      expect(S[S.length - 1].range[1]).toBe(1);
+      for (let i = 1; i < S.length; i++) expect(S[i].range[0], `${J.vertical}/${S[i].id}`).toBe(S[i - 1].range[1]);
+      expect(sceneAt(J, 0).id).toBe(S[0].id);
+      expect(sceneAt(J, 1).id).toBe('conversation');
+      expect(new Set(S.map((s) => s.anchor)).size).toBe(S.length);
+    }
+    expect(sceneAt(JOURNEYS.condominium, 0.6).id).toBe('choose');
   });
-  it('construção acontece em Imaginar e o corte começa em Entrar', () => {
-    expect(sceneAt(CONSTRUCTION_RANGE[0]).id).toBe('imagine');
-    expect(sceneAt(CONSTRUCTION_RANGE[1]).id).toBe('imagine');
-    expect(sceneAt(CUTAWAY_RANGE[0]).id).toBe('enter');
+  it('condomínio mantém a v0.1: construção em Imaginar, corte em Entrar', () => {
+    const J = JOURNEYS.condominium;
+    expect(sceneAt(J, J.construction[0]).id).toBe('imagine');
+    expect(sceneAt(J, J.construction[1]).id).toBe('imagine');
+    expect(sceneAt(J, J.cutaway[0]).id).toBe('enter');
+  });
+  it('construção acontece inteira na cena de implantação dos terrenos livres', () => {
+    for (const v of ['nature', 'industrial', 'estates'] as const) {
+      const J = JOURNEYS[v];
+      expect(sceneAt(J, J.construction[0]).id).toBe('implant');
+      expect(sceneAt(J, J.construction[1]).id).toBe('implant');
+      expect(sceneAt(J, buildDoneProgress(J)).id).toBe('implant');
+      expect(J.cutaway[0]).toBeGreaterThan(J.construction[1]);
+      // a seleção acontece antes da construção, numa cena que aceita toque no 3D
+      const choose = J.scenes.find((s) => s.id === J.chooseScene)!;
+      expect(choose.pickable).toBe(true);
+      expect(choose.range[1]).toBeLessThanOrEqual(J.construction[0]);
+      expect(J.tourLabels).toHaveLength(4);
+    }
+  });
+  it('sem cenas de condomínio nas vertentes de terreno livre', () => {
+    for (const v of ['nature', 'industrial', 'estates'] as const) {
+      const ids = JOURNEYS[v].scenes.map((s) => s.id);
+      for (const condoOnly of ['daily-life', 'masterplan', 'arrival']) expect(ids).not.toContain(condoOnly);
+    }
   });
 });

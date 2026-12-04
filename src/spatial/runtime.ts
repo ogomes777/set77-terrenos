@@ -3,26 +3,23 @@
 // Uma câmera, um dono por vez (director | transition | orbit | tour).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import type { Lot, Masterplan } from '@/domain/types';
+import type { Lot, Study } from '@/domain/types';
 import { applyFilters } from '@/domain/lots';
 import type { QualityTier, Store, UiState } from '@/features/selection/store';
 import { cameraOwnerFor, transition as nextJourney, type JourneyEvent } from '@/features/journey/machine';
-import { CONSTRUCTION_RANGE, CUTAWAY_RANGE, sceneAt } from '@/features/journey/shots';
-import { buildPois, type Poi } from '@/features/journey/pois';
-import { configurePads, heightAt, smoothstep } from './terrain-height';
+import { JOURNEYS, localProgress, sceneAt } from '@/features/journey/shots';
+import type { Poi } from '@/features/journey/pois';
+import { heightAt, implantPadAmount, smoothstep } from './terrain-height';
 import { createMaterials } from './palette';
-import { buildTerrain } from './world/terrain';
-import { buildSite, sitePads } from './world/site';
-import { buildLotsLayer } from './world/lots-layer';
-import { buildHouse, syncHouseLighting, type HouseBuild } from './world/houses';
-import { buildVegetation } from './world/vegetation';
-import { buildLights, buildSky, PRESETS } from './world/atmosphere';
-import { buildKeys, explorePose, type Pose } from './camera/keyframes';
+import { syncHouseLighting, type HouseBuild } from './world/building-kit';
+import { buildLights, buildSky, PRESETS, SUN_DIR } from './world/atmosphere';
+import type { Pose } from './camera/keyframes';
 import { clonePose, Director, emptyPose, lerpPose, Transition } from './camera/director';
+import { createWorld, worldSteps, type WorldFrame } from './worlds';
 
 export interface RuntimeOptions {
   canvas: HTMLCanvasElement;
-  plan: Masterplan;
+  study: Study;
   store: Store<UiState>;
   getProgress: () => number;
   poiLayer: HTMLElement | null;
@@ -49,16 +46,14 @@ export interface Runtime {
   dispose(): void;
 }
 
-const TOUR_STOPS = ['facade', 'plan', 'living', 'terrace'] as const;
-export const TOUR_LABELS = ['Fachada', 'Planta', 'Estar', 'Quintal'];
-
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
 export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
-  const { canvas, plan, store } = o;
+  const { canvas, study, store } = o;
+  const J = JOURNEYS[study.development.vertical];
   let disposed = false;
   const tier = o.quality;
-  const STEPS = ['Luz e atmosfera', 'Relevo', 'Vias e equipamentos', 'Lotes', 'Casas do cenário', 'Vegetação', 'Materiais'];
+  const STEPS = ['Luz e atmosfera', ...worldSteps(study)];
   const step = async (i: number) => {
     store.setState({ loadStep: { done: i, total: STEPS.length, label: STEPS[Math.min(i, STEPS.length - 1)] } });
     await nextFrame();
@@ -119,31 +114,22 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   let envNight: THREE.WebGLRenderTarget | null = null;
   scene.environment = envDay.texture;
 
-  await step(1);
-  configurePads(sitePads(plan)); // platôs antes de qualquer consulta de altura
-  const terrain = buildTerrain(tier);
-  scene.add(terrain.group);
+  // mundo da vertente: relevo, entorno, terrenos, construções e camadas de leitura
+  const world = await createWorld(study, { scene, M, tier, journey: J, step: (i) => step(i + 1) });
+  const lots = world.lots;
+  const existing = world.existing;
+  const lotById = new Map(study.lots.map((l) => [l.id, l]));
+  const featured = () => lotById.get(study.development.featuredLotId)!;
+  camera.far = world.far;
+  camera.updateProjectionMatrix();
 
-  await step(2);
-  const site = buildSite(plan, M);
-  scene.add(site.group);
-
-  await step(3);
-  const lots = buildLotsLayer(plan);
-  scene.add(lots.group);
-
-  await step(4);
-  const lotById = new Map(plan.lots.map((l) => [l.id, l]));
-  const existing: HouseBuild[] = plan.buildings.map((b) => buildHouse(lotById.get(b.lotId)!, plan, b.scenarioId, M, { preview: false }));
-  existing.forEach((h) => scene.add(h.group));
-
-  await step(5);
-  const veg = buildVegetation(plan, tier === 'full' ? 7000 : tier === 'balanced' ? 4200 : 2200);
-  scene.add(veg.group);
-
-  await step(6);
-  const pois: Poi[] = buildPois(plan);
+  const pois: Poi[] = world.markers;
   const poiPos = new Map(pois.map((p) => [p.id, new THREE.Vector3(p.x, heightAt(p.x, p.y) + p.lift, -p.y)]));
+  // faixa livre dos marcadores no retrato (ver o laço de quadro)
+  let copyScene = '';
+  let copyReadAt = -1;
+  let copyBottom = 0;
+  let flagTop = Infinity;
   const poiEls = new Map<string, HTMLElement>();
   const collectPois = () => {
     poiEls.clear();
@@ -156,7 +142,8 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   const pose = emptyPose();
   const desired = emptyPose();
   let portrait = false;
-  let focusLot: Lot = lotById.get(store.getState().selectedLotId ?? '') ?? lotById.get(plan.development.featuredLotId)!;
+  let focusLot: Lot = lotById.get(store.getState().selectedLotId ?? '') ?? featured();
+  world.onFocus(focusLot);
   let preview: HouseBuild | null = null;
   let blendFrom: Pose | null = null;
   let blendT = 1;
@@ -173,8 +160,8 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   controls.enabled = false;
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 18;
-  controls.maxDistance = 1100;
+  controls.minDistance = world.orbit.minDistance;
+  controls.maxDistance = world.orbit.maxDistance;
   controls.maxPolarAngle = Math.PI * 0.46;
   controls.screenSpacePanning = false;
   controls.zoomToCursor = true;
@@ -196,9 +183,8 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     }
     const s = store.getState();
     if (focusLot.buildingId || focusLot.publication !== 'published') return;
-    const scenario = plan.scenarios.find((x) => x.id === s.scenarioId);
-    if (!scenario || !scenario.compatibleLotIds.includes(focusLot.id)) return;
-    preview = buildHouse(focusLot, plan, scenario.id, M, { preview: true });
+    preview = world.makeBuild(focusLot, s.scenarioId);
+    if (!preview) return;
     preview.setGrowth(0);
     scene.add(preview.group);
     if (preview.envelope) scene.add(preview.envelope);
@@ -210,8 +196,26 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       blendFrom = clonePose(pose);
       blendT = 0;
     }
-    director.setKeys(buildKeys(plan, focusLot, focusHouse(), portrait));
+    director.setKeys(world.keys(focusLot, focusHouse(), portrait));
   };
+
+  // sombra do sol acompanha o terreno em foco (no condomínio cobre o estudo inteiro)
+  const aimShadow = () => {
+    const sh = world.shadowFor(focusLot);
+    rig.sun.target.position.copy(sh.center);
+    rig.sun.position.copy(sh.center).addScaledVector(SUN_DIR, 900);
+    rig.sun.target.updateMatrixWorld();
+    const c = rig.sun.shadow.camera;
+    c.left = -sh.half;
+    c.right = sh.half;
+    c.top = sh.half * 0.92;
+    c.bottom = -sh.half * 0.92;
+    c.updateProjectionMatrix();
+    rig.sun.shadow.needsUpdate = true;
+  };
+  aimShadow();
+  // destaque na GPU: seleção explícita ou, nas jornadas de terreno livre, o terreno em foco
+  const highlightId = (s: UiState) => s.selectedLotId ?? (world.highlightFocus ? focusLot.id : null);
 
   // ---------------- tamanho ----------------
   let W = 1, H = 1;
@@ -236,10 +240,10 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   let dirty = true;
   const visibleIds = () => {
     const f = store.getState().filters;
-    return new Set(applyFilters(plan.lots, f).map((l) => l.id));
+    return new Set(applyFilters(study.lots, f).map((l) => l.id));
   };
   let prev = store.getState();
-  lots.setState({ selectedId: prev.selectedLotId, hoveredId: prev.hoveredLotId, visibleIds: visibleIds() });
+  lots.setState({ selectedId: highlightId(prev), hoveredId: prev.hoveredLotId, visibleIds: visibleIds() });
   // o contorno âmbar acompanha o lote em foco (selecionado ou, sem seleção, o lote em destaque)
   lots.setSelectionOutline(focusLot);
   rebuildPreview();
@@ -254,6 +258,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     M.interiorFloor.emissiveIntensity = 0.25 + (pre.interior - 0.55) * 0.35;
     M.furniture.emissiveIntensity = 0.15 + (pre.interior - 0.55) * 0.12;
     M.lamp.emissiveIntensity = pre.lamps;
+    rig.fog.density *= world.fogScale;
     (scene.background as THREE.Color).copy(rig.fog.color);
     existing.forEach((h) => syncHouseLighting(h, M));
     if (preview) syncHouseLighting(preview, M);
@@ -262,19 +267,21 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
 
   const unsub = store.subscribe(() => {
     const s = store.getState();
-    if (s.selectedLotId !== prev.selectedLotId || s.hoveredLotId !== prev.hoveredLotId || s.filters !== prev.filters) {
-      lots.setState({ selectedId: s.selectedLotId, hoveredId: s.hoveredLotId, visibleIds: s.filters !== prev.filters ? visibleIds() : visibleIds() });
-      dirty = true;
-    }
     if (s.selectedLotId !== prev.selectedLotId) {
       const lot = s.selectedLotId ? lotById.get(s.selectedLotId) ?? null : null;
-      const nextFocus = lot ?? lotById.get(plan.development.featuredLotId)!;
+      const nextFocus = lot ?? featured();
       lots.setSelectionOutline(nextFocus);
       if (nextFocus.id !== focusLot.id) {
         focusLot = nextFocus;
+        world.onFocus(focusLot);
+        aimShadow();
         rebuildPreview();
         rebuildKeys(true);
       }
+    }
+    if (s.selectedLotId !== prev.selectedLotId || s.hoveredLotId !== prev.hoveredLotId || s.filters !== prev.filters) {
+      lots.setState({ selectedId: highlightId(s), hoveredId: s.hoveredLotId, visibleIds: visibleIds() });
+      dirty = true;
     }
     if (s.scenarioId !== prev.scenarioId) {
       rebuildPreview();
@@ -305,7 +312,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     const j = store.getState().journey;
     if (j === 'explore') return true;
     if (j !== 'cinematic') return false;
-    return sceneAt(ts).pickable;
+    return sceneAt(J, ts).pickable;
   };
   const setNdc = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
@@ -371,7 +378,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       resize();
     } else if (med > 55 && qualityNow !== 'static') {
       qualityNow = 'static';
-      veg.setDensity(0.55);
+      world.setVegDensity(0.55);
       store.setState({ quality: 'static' });
     }
   };
@@ -385,6 +392,9 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
   let growth = 0;
   let cut = 0;
   let lastScene = store.getState().scene;
+  // sair da cena da construção devolve o modo automático (clique feito antes de a câmera chegar continua valendo)
+  const buildScene = sceneAt(J, J.construction[0]).id;
+  let worldAnimating = false;
   const lastEye = new THREE.Vector3(Infinity, 0, 0);
   const lastTarget = new THREE.Vector3();
   const lookTarget = new THREE.Vector3();
@@ -449,20 +459,21 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
 
     // progresso amortecido (ou corte seco com reduced-motion)
     const raw = Math.min(1, Math.max(0, o.getProgress()));
-    if (s.reducedMotion) ts = director.holdProgressFor(sceneAt(raw).id, raw);
+    if (s.reducedMotion) ts = director.holdProgressFor(sceneAt(J, raw).id, raw);
     else {
       let d = (raw - ts) * (1 - Math.exp(-dt * 4.2));
       const maxStep = 0.55 * dt;
       d = Math.max(-maxStep, Math.min(maxStep, d));
       ts += d;
     }
-    const sceneNow = sceneAt(s.journey === 'cinematic' ? ts : savedTs).id;
+    const sceneDef = sceneAt(J, s.journey === 'cinematic' ? ts : savedTs);
+    const sceneNow = sceneDef.id;
     if (sceneNow !== lastScene) {
       // o texto troca pela rolagem bruta e a câmera pelo progresso amortecido: zerar o modo de
-      // construção ao ENTRAR desfaria um clique feito antes de a câmera chegar; zera só ao SAIR de 'imaginar'
-      const leftImagine = lastScene === 'imagine';
+      // construção ao ENTRAR desfaria um clique feito antes de a câmera chegar; zera só ao SAIR da cena da construção
+      const leftBuild = lastScene === buildScene;
       lastScene = sceneNow;
-      store.setState(leftImagine ? { scene: sceneNow, constructionMode: 'auto' } : { scene: sceneNow });
+      store.setState(leftBuild ? { scene: sceneNow, constructionMode: 'auto' } : { scene: sceneNow });
     }
 
     // dono da câmera
@@ -511,9 +522,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       } else {
         controls.update();
         // limita o alvo ao território do estudo
-        controls.target.x = Math.max(-420, Math.min(420, controls.target.x));
-        controls.target.z = Math.max(-330, Math.min(300, controls.target.z));
-        controls.target.y = heightAt(controls.target.x, -controls.target.z);
+        world.orbit.clamp(controls.target);
         pose.eye.copy(camera.position);
         pose.target.copy(controls.target);
         pose.fov = 40;
@@ -528,7 +537,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
 
     // camada de lotes: revelação de status no masterplan; sempre visível ao explorar
     const free = s.journey !== 'cinematic' && s.journey !== 'ready' && s.journey !== 'boot';
-    const reveal = free ? 1 : smoothstep(0.405, 0.5, ts);
+    const reveal = free ? 1 : smoothstep(J.reveal[0], J.reveal[1], ts);
     lots.setReveal(reveal);
     lots.setEmphasis(reveal);
     lots.setTime(elapsed);
@@ -538,7 +547,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     if (s.constructionMode === 'on') gTarget = 1;
     else if (s.constructionMode === 'off') gTarget = 0;
     else if (free) gTarget = s.journey === 'tour' || s.journey === 'enteringTour' || s.journey === 'leavingTour' ? 1 : 0;
-    else gTarget = smoothstep(CONSTRUCTION_RANGE[0], CONSTRUCTION_RANGE[1], ts);
+    else gTarget = smoothstep(J.construction[0], J.construction[1], ts);
     const scrollDriven = s.constructionMode === 'auto' && !free;
     const prevGrowth = growth;
     if (scrollDriven) growth = gTarget;
@@ -549,9 +558,9 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     let cTarget = 0;
     const tourMode = s.journey === 'tour' || s.journey === 'enteringTour' || s.journey === 'leavingTour';
     if (tourMode) {
-      const stop = TOUR_STOPS[s.tourStop] ?? 'facade';
-      cTarget = stop === 'plan' || stop === 'living' || !!tourTrans ? 1 : 0;
-    } else if (!free) cTarget = smoothstep(CUTAWAY_RANGE[0], CUTAWAY_RANGE[0] + 0.025, ts) * (1 - smoothstep(CUTAWAY_RANGE[1] - 0.01, CUTAWAY_RANGE[1], ts));
+      const stop = focusHouse()?.stops[s.tourStop];
+      cTarget = stop?.cut || !!tourTrans ? 1 : 0;
+    } else if (!free) cTarget = smoothstep(J.cutaway[0], J.cutaway[0] + 0.025, ts) * (1 - smoothstep(J.cutaway[1] - 0.01, J.cutaway[1], ts));
     if (insideHouse(camera.position)) cTarget = 1;
     const prevCut = cut;
     cut += Math.sign(cTarget - cut) * Math.min(Math.abs(cTarget - cut), dt * (s.reducedMotion ? 10 : 2.2));
@@ -582,19 +591,57 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       dirty = true;
     }
 
-    // POIs (lazer e explorar)
-    const showPois = (s.journey === 'cinematic' && sceneNow === 'daily-life') || s.journey === 'explore';
+    // camadas do mundo ligadas à cena (rota, perímetro, curvas, setores, platô, tráfego)
+    const wf: WorldFrame = {
+      ts: s.journey === 'cinematic' ? ts : savedTs,
+      scene: sceneDef,
+      local: localProgress(ts, sceneDef),
+      free,
+      journey: s.journey,
+      focus: focusLot,
+      selected: !!s.selectedLotId,
+      house: fh,
+      growth,
+      cut,
+      elapsed,
+      dt,
+      reducedMotion: s.reducedMotion,
+      camera,
+    };
+    if (world.update(wf)) dirty = true;
+    worldAnimating = world.animating(wf);
+
+    // marcadores (equipamentos, terrenos, referências): cenas próprias e explorar
     if (poiEls.size !== pois.length) collectPois();
+    // retrato: a faixa livre começa abaixo do texto da cena ativa e termina no selo (relido ao trocar de cena e a cada ~0,5 s)
+    if (sceneNow !== copyScene || elapsed - copyReadAt > 0.5) {
+      copyScene = sceneNow;
+      copyReadAt = elapsed;
+      const copy = document.querySelector<HTMLElement>(`section[data-scene="${sceneNow}"] .copy`);
+      const flag = document.querySelector<HTMLElement>('.concept-flag');
+      copyBottom = copy ? copy.getBoundingClientRect().bottom : 0;
+      flagTop = flag ? flag.getBoundingClientRect().top : Infinity;
+    }
     const v = new THREE.Vector3();
     for (const p of pois) {
       const el = poiEls.get(p.id);
       if (!el) continue;
-      v.copy(poiPos.get(p.id)!).project(camera);
+      const showPois = (s.journey === 'cinematic' && p.scenes.includes(sceneNow)) || s.journey === 'explore';
+      if (p.lotId) {
+        const sel = p.lotId === focusLot.id ? 'true' : 'false';
+        if (el.dataset.selected !== sel) el.dataset.selected = sel;
+      }
+      const pp = poiPos.get(p.id)!;
+      // marcador do terreno acompanha o platô (altura muda na implantação)
+      if (p.kind === 'parcel') pp.y = heightAt(p.x, p.y) + p.lift;
+      v.copy(pp).project(camera);
       // na jornada o campo do texto fica livre de POIs: terço esquerdo no desktop; topo e coluna direita (ações) no retrato
       const sx = ((v.x + 1) / 2) * W;
       const sy = ((1 - v.y) / 2) * H;
       const wide = W >= 900 && W / H >= 1;
-      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > W * 0.46 && sx < W * 0.86 : sy > H * 0.62 && sx < W - 150);
+      // a etiqueta é desenhada acima do ponto (~50 px): a margem conta a altura dela
+      const portraitTop = Math.max(H * 0.62, copyBottom + 60);
+      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > W * 0.46 && sx < W * 0.86 : sy > portraitTop && sy < flagTop - 8 && sx < W - 150);
       const vis = showPois && clearOfCopy && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       if (el.dataset.visible !== String(vis)) el.dataset.visible = String(vis);
       if (vis) el.style.transform = `translate3d(${((v.x + 1) / 2) * W}px, ${((1 - v.y) / 2) * H}px, 0)`;
@@ -616,7 +663,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       Math.abs(shiftY - lastShift.y) > 1e-4 ||
       Math.abs(camera.fov - lastShift.fov) > 1e-3;
     const pulsing = !!s.selectedLotId && qualityNow !== 'static' && reveal > 0.5;
-    if (dirty || moved || pulsing || !firstFrame || controls.enabled) {
+    if (dirty || moved || pulsing || worldAnimating || !firstFrame || controls.enabled) {
       lastEye.copy(camera.position);
       lastTarget.copy(lookTarget);
       lastShift.x = shiftX;
@@ -656,7 +703,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       if (s.journey !== 'cinematic') return;
       savedTs = ts;
       savedScroll = window.scrollY;
-      const dest = explorePose(s.selectedLotId ? lotById.get(s.selectedLotId) ?? null : null);
+      const dest = world.explorePose(s.selectedLotId ? lotById.get(s.selectedLotId) ?? null : null);
       trans = new Transition(pose, dest, s.reducedMotion ? 0.01 : 1.25, liftFor(pose, dest));
       transEvent = 'exploreReady';
       setJourney('enterExplore');
@@ -679,8 +726,9 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       savedTs = ts;
       savedScroll = window.scrollY;
       store.setState({ tourStop: 0 });
-      const a = h.anchors.facade;
-      const dest: Pose = { eye: a.eye.clone(), target: a.target.clone(), fov: 50, shiftX: 0, shiftY: 0 };
+      const first = h.stops[0];
+      const a = h.anchors[first.anchor];
+      const dest: Pose = { eye: a.eye.clone(), target: a.target.clone(), fov: first.fov, shiftX: 0, shiftY: 0 };
       trans = new Transition(pose, dest, s.reducedMotion ? 0.01 : 1.2, liftFor(pose, dest));
       transEvent = 'tourReady';
       setJourney('enterTour');
@@ -689,10 +737,11 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       const s = store.getState();
       const h = focusHouse();
       if (s.journey !== 'tour' || !h) return;
-      const idx = (i + TOUR_STOPS.length) % TOUR_STOPS.length;
-      const a = h.anchors[TOUR_STOPS[idx]];
-      const fov = TOUR_STOPS[idx] === 'living' ? 60 : TOUR_STOPS[idx] === 'plan' ? 46 : 50;
-      const dest: Pose = { eye: a.eye.clone(), target: a.target.clone(), fov, shiftX: 0, shiftY: 0 };
+      const n = h.stops.length;
+      const idx = (i + n) % n;
+      const stop = h.stops[idx];
+      const a = h.anchors[stop.anchor];
+      const dest: Pose = { eye: a.eye.clone(), target: a.target.clone(), fov: stop.fov, shiftX: 0, shiftY: 0 };
       tourTrans = new Transition(pose, dest, s.reducedMotion ? 0.01 : 1.15, liftFor(pose, dest));
       store.setState({ tourStop: idx });
     },
@@ -714,14 +763,14 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     },
     resetExplore() {
       if (store.getState().journey !== 'explore') return;
-      const dest = explorePose(null);
+      const dest = world.explorePose(null);
       controls.enabled = false;
       orbitFly = new Transition(pose, dest, store.getState().reducedMotion ? 0.01 : 1, 0);
     },
     focusLot(id) {
       const lot = lotById.get(id);
       if (!lot || store.getState().journey !== 'explore') return;
-      const dest = explorePose(lot);
+      const dest = world.explorePose(lot);
       controls.enabled = false;
       orbitFly = new Transition(pose, dest, store.getState().reducedMotion ? 0.01 : 1, 0);
     },
@@ -729,7 +778,8 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       const p = pois.find((q) => q.id === id);
       if (!p || store.getState().journey !== 'explore') return;
       const t = new THREE.Vector3(p.x, heightAt(p.x, p.y), -p.y);
-      const dest: Pose = { eye: t.clone().add(new THREE.Vector3(55, 60, 70)), target: t, fov: 40, shiftX: 0, shiftY: 0 };
+      const r = p.kind === 'amenity' ? 1 : Math.max(1.5, controls.maxDistance / 900);
+      const dest: Pose = { eye: t.clone().add(new THREE.Vector3(55 * r, 60 * r, 70 * r)), target: t, fov: 40, shiftX: 0, shiftY: 0 };
       controls.enabled = false;
       orbitFly = new Transition(pose, dest, store.getState().reducedMotion ? 0.01 : 1, 0);
     },
@@ -749,8 +799,14 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
         programs: renderer.info.programs?.length ?? null,
         dpr,
         quality: qualityNow,
-        trees: veg.counts,
+        trees: world.vegCounts,
         lots: lots.lots.length,
+        vertical: study.development.vertical,
+        study: study.development.slug,
+        focusLot: focusLot.id,
+        scene: lastScene,
+        padAmount: +implantPadAmount().toFixed(3),
+        house: focusHouse()?.scenarioId ?? null,
         progress: ts,
         construction: +growth.toFixed(3),
         owner: cameraOwnerFor(store.getState().journey),
@@ -769,13 +825,8 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('webglcontextlost', onLost);
       controls.dispose();
-      lots.dispose();
-      site.dispose();
-      veg.dispose();
-      existing.forEach((h) => h.dispose());
+      world.dispose();
       preview?.dispose();
-      terrain.group.traverse((ob) => (ob as THREE.Mesh).geometry?.dispose());
-      terrain.material.dispose();
       sky.mesh.geometry.dispose();
       sky.material.dispose();
       Object.values(M).forEach((m) => (m as THREE.Material).dispose());

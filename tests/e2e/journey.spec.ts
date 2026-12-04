@@ -218,9 +218,14 @@ test.describe('sem WebGL e sem JavaScript', () => {
     await expect(page.getByTestId('lot-withdrawn')).toBeVisible();
     const r = await page.goto('/empreendimentos/estudo-01/lotes/nao-existe');
     expect(r?.status()).toBe(404);
-    const v = await page.goto('/terrenos/natureza');
-    expect(v?.status()).toBe(200);
-    await expect(page.getByText('Em estudo · nenhuma área publicada')).toBeVisible();
+    // as quatro vertentes têm jornada navegável (nenhuma “em estudo”)
+    for (const slug of ['natureza', 'industrial', 'grandes-areas']) {
+      const v = await page.goto(`/terrenos/${slug}`);
+      expect(v?.status()).toBe(200);
+      await expect(page.getByText(/Em estudo/)).toHaveCount(0);
+    }
+    await page.goto('/terrenos/condominio');
+    await expect(page).toHaveURL(/\/$/);
   });
 });
 

@@ -1,21 +1,22 @@
 'use client';
 // Comparação de até 3 lotes. Campos ausentes aparecem como ausentes, nunca como zero.
-import { STATUS_LABEL, formatArea, formatDate, formatMeters, lotTitle, priceLabel } from '@/domain/lots';
+import { STATUS_LABEL, formatArea, formatDate, formatMeters, priceLabel } from '@/domain/lots';
 import { CloseButton, Dialog } from '@/components/ui/Dialog';
 import { useExperience, useUi } from './context';
 import { Swatch } from './Swatch';
 
 export function CompareTray() {
-  const { store } = useExperience();
+  const { store, vertical } = useExperience();
+  const n = vertical.nouns;
   const compare = useUi((s) => s.compare);
   const journey = useUi((s) => s.journey);
   if (!compare.length || journey === 'explore' || journey === 'tour') return null;
   return (
-    <div className="tray" role="region" aria-label="Comparação de lotes">
+    <div className="tray" role="region" aria-label={`Comparação de ${n.many}`}>
       <span>
-        {compare.length} {compare.length === 1 ? 'lote' : 'lotes'} para comparar
+        {compare.length} {compare.length === 1 ? n.one : n.many} para comparar
       </span>
-      <button type="button" className="btn btn-primary" onClick={() => store.setState({ compareOpen: true })} disabled={compare.length < 2} title={compare.length < 2 ? 'Escolha pelo menos dois lotes' : undefined}>
+      <button type="button" className="btn btn-primary" onClick={() => store.setState({ compareOpen: true })} disabled={compare.length < 2} title={compare.length < 2 ? `Escolha pelo menos ${n.feminine ? 'duas' : 'dois'} ${n.many}` : undefined}>
         Comparar
       </button>
       <button type="button" className="btn" onClick={() => store.setState({ compare: [] })}>
@@ -26,22 +27,27 @@ export function CompareTray() {
 }
 
 export function CompareDialog() {
-  const { plan, store, lotById, selectLot } = useExperience();
+  const { study, vertical, title, store, lotById, selectLot } = useExperience();
+  const condo = vertical.id === 'condominium';
   const open = useUi((s) => s.compareOpen);
   const compare = useUi((s) => s.compare);
   const lots = compare.map((id) => lotById.get(id)).filter((l): l is NonNullable<typeof l> => !!l);
   const close = () => store.setState({ compareOpen: false });
   const rows: [string, (l: (typeof lots)[number]) => React.ReactNode][] = [
-    ['Situação', (l) => (
-      <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
-        <Swatch status={l.status} />
-        {STATUS_LABEL[l.status]}
-      </span>
-    )],
+    ['Situação', (l) =>
+      condo ? (
+        <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+          <Swatch status={l.status} />
+          {STATUS_LABEL[l.status]}
+        </span>
+      ) : (
+        <span className="missing">Não informada</span>
+      ),
+    ],
     ['Área', (l) => (l.areaM2 == null ? <span className="missing">Não informada</span> : formatArea(l.areaM2))],
     ['Frente', (l) => (l.frontageM == null ? <span className="missing">Não informada</span> : formatMeters(l.frontageM))],
     ['Profundidade', (l) => (l.depthM == null ? <span className="missing">Não informada</span> : formatMeters(l.depthM))],
-    ['Valor', (l) => <span className={l.priceCents == null ? 'missing' : undefined}>{priceLabel(l, plan.development.concept)}</span>],
+    ['Valor', (l) => <span className={l.priceCents == null ? 'missing' : undefined}>{priceLabel(l, study.development.concept)}</span>],
     ['Cenários conceituais', (l) => (l.buildingId ? 'Casa existente no cenário' : `${l.scenarioIds.length} volumetrias`)],
     ['Atualização', (l) => formatDate(l.updatedAt)],
   ];
@@ -65,7 +71,7 @@ export function CompareDialog() {
               </th>
               {lots.map((l) => (
                 <th key={l.id} scope="col">
-                  {lotTitle(l)}
+                  {title(l)}
                 </th>
               ))}
             </tr>

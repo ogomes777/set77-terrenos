@@ -75,6 +75,8 @@ Receber (1) e (2): sem geometria e regras reais, qualquer refinamento visual con
 **Fonte:** mensagem do usuário (devolutiva consolidada), com reenvio dos três ZIPs (SHA-256 conferido: idênticos aos já extraídos; nenhum arquivo do pacote falta — 16 vídeos e Zephyr presentes em `referencias/originais/`, fora do git).
 **Estado declarado pelo usuário:** a v0.1.0 (commit `37630d6`, branch `claude/gracious-knuth-1jdnry`) foi publicada pelo usuário em https://set77-terrenos.vercel.app/ para avaliação. **Publicação não é aprovação estética, conclusão de escopo nem aceite final.** Esta execução não faz deploy (nenhum pedido de deploy nesta mensagem).
 
+**04/12/2026 — reenvio da mesma devolutiva** (após reinício do contêiner da sessão): texto conferido, igual ao registrado aqui. ZIPs com SHA-256 idênticos aos já extraídos (parte 01 `25ddf49c…8b0345`, parte 02 `6ac2414d…9123ee`, parte 03 `5d1b386f…1b80`). Nada novo a incorporar; a execução segue nas etapas abaixo.
+
 ### O que a devolutiva pede (resumo fiel)
 1. Estudar todo o material: 16 vídeos (aprofundar movimento e transições, quadro a quadro quando preciso), Zephyr, benchmarks SET77 em estado atual; separar vídeo assistido, quadros amostrados, código lido e comportamento testado.
 2. Benchmarks (Imobiliário, AURA, SimFly, Solar, Araras, NutriStock) como referência de execução, preservando identidade própria; não importar marcas, contatos ou conteúdo.
@@ -128,3 +130,54 @@ Receber (1) e (2): sem geometria e regras reais, qualquer refinamento visual con
 - **Evidência:** as folhas e capturas ficam no scratchpad da sessão, porque são mídia de terceiros e não vão para o git. O tipo de cada observação está marcado no documento.
 - **Diferença visual que permanece:** ainda nenhuma. Esta etapa só define a direção.
 - **Próximo:** generalizar o núcleo (estudo, terrenos, jornadas, mundos) e construir as três novas experiências.
+
+### Etapas 3–4 — núcleo generalizado, assets procedurais e as três novas experiências (03–04/12/2026)
+- **Requisito:** devolutiva itens 3, 4, 5 e 7 (vertentes completas; terreno livre sem quadra/lote obrigatórios).
+- **Feito (código):**
+  - Núcleo: `Study = Masterplan | LandStudy`, uma jornada por vertente (`features/journey/shots.ts`), um kit de mundo por vertente (`spatial/worlds/*`) com contrato único (terrenos, poses, marcadores, construção, órbita, sombra, névoa, descarte). O condomínio foi embrulhado sem reescrever suas poses nem a camada de lotes.
+  - Dados demo determinísticos (`scripts/generate-land-studies.mjs` → `data/demo/serra-01|polo-01|fazenda-01.json`): 5 terrenos na serra, 4 áreas industriais, 3 propriedades. Áreas em m² abaixo de 1 ha e em hectares acima (1 ha = 10.000 m²); alqueire nunca convertido.
+  - Relevo próprio por vertente, com platô de implantação dinâmico (média do relevo no centro e nos cantos, corte/aterro equilibrados, conceitual). Estradas, água, porteiras, cercas de divisa, núcleo urbano genérico e galpões de contexto sem marca.
+  - Camadas de leitura: rota de acesso desenhada, curvas de nível a cada 2 m (relevo conceitual), nome do terreno no chão, perímetro que se percorre, setores ilustrativos e tráfego instanciado na rodovia/docas — todas com aviso de que são hipóteses.
+  - Tipologias: chalé de encosta e casa de fazenda (natureza); galpão logístico, galpão com administrativo e módulos (industrial); mansão contemporânea, casa-sede e sede organizada como fazenda (grandes áreas). Exterior, planta e interior são o mesmo objeto, com corte da cobertura e tour.
+  - Interface: as páginas `/terrenos/natureza`, `/terrenos/industrial` e `/terrenos/grandes-areas` são jornadas completas (não há mais “em estudo”). `/terrenos/condominio` redireciona para a jornada do condomínio. Páginas estáticas de estudo e de ficha passaram a cobrir os quatro estudos; ficha, lista, comparação, mapa 2D e atendimento usam o substantivo da vertente (lote, terreno, área, propriedade) e nunca exigem quadra.
+  - Contexto do interesse: vertente, estudo, terreno com ID, área, situação (“não informada · estudo sem estoque” fora do condomínio), cenário e link de retomada `/terrenos/<vertente>?terreno=<ID>&cenario=<cenário>`.
+- **Correções encontradas na inspeção visual real (SwiftShader, 1440×900):**
+  - As estradas dos terrenos livres eram geradas, mas não apareciam: a faixa tinha os triângulos virados para baixo e o descarte de faces escondia tudo quando vista de cima. A ordem dos vértices foi corrigida na faixa das estradas e na rota de acesso. O leito também passou a ser tingido no próprio relevo, o que o deixa legível de longe e sem frestas.
+  - Ajustes de câmera:
+    - Implantação (natureza) mais aberta.
+    - Terrenos e perímetro centrados entre o conjunto e o terreno em foco, para que a etiqueta entre na faixa livre do quadro.
+    - Conversa com a construção no alto-centro, longe do texto e do formulário.
+    - Entorno das grandes áreas fora da mata ciliar e acima das copas.
+    - Circulação industrial mais próxima das docas.
+  - Grandes áreas: névoa reduzida, pasto mais verde e borda irregular nas matas, que eram retângulos.
+  - Etiquetas de terreno e marcos com estilo próprio.
+- **Testes nesta etapa:**
+  - `tsc` ok; `vitest`: 34 testes ok, incluindo contrato dos dados, IDs, geometria, títulos, busca, área, retomada e marcadores; `next build`: 203 páginas estáticas.
+  - E2E novo `tests/e2e/land.spec.ts`: 9 casos × 3 vertentes, mais celular. Primeira rodada no desktop: 26/27; a falha foi a etiqueta de T2, que ficava sob o texto, e foi corrigida pela câmera. O caso foi repetido e passou nas 3 vertentes. A rodada completa está registrada na etapa 6.
+- **Diferença visual que permanece:**
+  - A geometria continua procedural e de baixa poligonagem, como em todas as vertentes: árvores low-poly, materiais lisos e céu em gradiente.
+  - As matas de longe ainda leem como pontos espalhados.
+  - A vista territorial das grandes áreas continua com pouco contraste.
+  - Os interiores são volumetria simplificada.
+- **Dependências reais:** polígonos e topografia reais, zoneamento e infraestrutura reais (industrial), área oficial e unidade regional (grandes áreas), plantas reais. Sem esses dados, tudo continua rotulado como estudo conceitual.
+
+### Etapa 5 — transições, interface, celular e fallback (04/12/2026)
+- **Requisito:** devolutiva itens 5, 6, 7 e 8 (continuidade, acabamento por tela, interface sem bastidor, fallback cuidado).
+- **Feito (código):**
+  - **Piscinas do condomínio:** estavam invisíveis desde a v0.1.0, porque o deck usava `polygonOffset` e cobria a água quase coplanar. Agora o deck é gerado com recortes onde ficam as piscinas. Cada piscina tem tanque rebaixado (fundo e quatro paredes em azulejo), raias no fundo, cordas de raia, água translúcida e borda em concreto. São duas semiolímpicas de 10 raias e uma infantil, sempre como proposta demonstrativa.
+  - **Pérgola e playground:** a pérgola, que invadia a piscina, foi deslocada. O playground ganhou escorregador e gangorra.
+  - **Seleção nos terrenos livres:** o anel circular de seleção ficou só no condomínio. Nos terrenos livres o destaque é o próprio contorno do terreno, porque um anel sobre uma propriedade de vários hectares lia como um alvo.
+  - **Pôsteres por vertente:** são renderizados da própria cena (`scripts/qa/render-posters.mjs` → `public/posters/<vertente>-wide|tall.jpg`). Há composição horizontal para o desktop e vertical para o celular. Viram o fundo da camada fixa enquanto o 3D monta e quando ele não existe. Antes o fundo era um gradiente CSS igual para todas.
+  - **Modo plano sem WebGL:** sem WebGL, ou com o 3D recusado, com erro ou com o contexto perdido, `html.is-flat` tira as cenas da camada fixa e as põe em fluxo normal. Mapa 2D, lista, ficha e formulário passam a rolar como página comum. No celular o mapa ficava preso dentro da camada fixa e transbordava.
+  - **Interface:** títulos, situação e contexto por vertente:
+    - lote, terreno, área ou propriedade;
+    - “Situação não informada · estudo sem estoque, preço ou disponibilidade” fora do condomínio;
+    - o código do lote aparece no contexto do interesse quando o título não o traz.
+  - **Ficha estática:** “Ver no lugar (3D)” leva ao mesmo ID na jornada, com o cenário quando houver.
+  - **Textos removidos:** “A pergunta desta vertente”, “Jornada prevista” e “O que precisa de fonte antes de publicar” já tinham saído na etapa 3. Os avisos ficaram curtos, perto do dado a que se referem.
+- **Inspeção visual real (SwiftShader 1440×900, closes por amenidade):** society, futsal, vôlei, beach tênis, portaria, salão de festas e academia legíveis. As piscinas passaram a aparecer. Os pôsteres foram conferidos nas duas proporções.
+- **Diferença visual que permanece:**
+  - O pôster vertical das grandes áreas tem céu demais, cerca de 40% do quadro.
+  - As árvores continuam low-poly.
+  - A borda das matas setoriais ainda fica reta no limite da propriedade.
+- **Próximo:** verificação completa (etapa 6) e evidências por vertente.

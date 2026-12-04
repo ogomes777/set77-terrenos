@@ -31,3 +31,18 @@ Comparar composição, proporção, posição da câmera, direção de luz, cont
 
 ## Evidência final
 Criar `qa/evidence/<versao>/` com screenshots, vídeo, dados de performance e relatório. Registrar testes como PASS/FAIL/PENDING, nunca marcar pendente como pass. Build/typecheck/lint são apropriados quando houver código; não criar testes que só buscam string no HTML para fingir QA visual.
+
+## Evidência por vertente (a partir da v0.2.0, devolutiva de 03/12/2026)
+Vale para condomínio, natureza e serras, áreas industriais e grandes áreas. Cada uma entrega em `qa/evidence/<versao>/<n>-<vertente>/`:
+1. Capturas desktop (1440×900) e celular (390×844) no meio de cada cena.
+2. Vídeo do percurso completo, avanço e retorno na rolagem, com rolagem real (roda do mouse), não com saltos de posição.
+3. Seleção da área (link direto e toque no mapa 2D) com o mesmo ID na ficha, na URL e no 3D.
+4. Revelação da implantação: início, meio e fim, mais o reverso até o início.
+5. Troca de cenário quando houver mais de um compatível com a área; registrar quando não houver.
+6. Exploração e retorno ao mesmo ponto da rolagem (diferença em px registrada).
+7. Atendimento com contexto: vertente, estudo, área com ID, cenário e link de retomada; demo diz que nada foi enviado.
+8. Alternativa sem WebGL: pôster da própria vertente, mapa 2D em fluxo normal e ficha pelo mesmo ID, no desktop e no celular.
+9. Pelo menos duas transições de maior impacto além da implantação (uma própria da vertente e o corte para o interior), com início, meio e fim.
+10. Métricas com condições declaradas (draw calls por cena, acúmulo em ciclos, JS inicial). Medição em SwiftShader só compara versões.
+
+Industrial e grandes áreas não podem depender de quadra ou lote em nenhum desses passos. Uma amenidade ou setor cadastrado no JSON só conta como apresentado quando aparece numa captura real e foi inspecionado.

@@ -2,12 +2,20 @@
 // Contexto da experiência: um store por página, o runtime 3D (quando existir)
 // e ações compartilhadas por mapa, lista, 3D, ficha e contato — sempre por ID.
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import type { Lot, Masterplan } from '@/domain/types';
+import type { Lot, Study } from '@/domain/types';
+import type { VerticalInfo } from '@/domain/verticals';
+import type { JourneyDef } from '@/features/journey/shots';
 import type { Store, UiState } from '@/features/selection/store';
 import type { Runtime } from '@/spatial/runtime';
 
 export interface ExperienceApi {
-  plan: Masterplan;
+  study: Study;
+  vertical: VerticalInfo;
+  journey: JourneyDef;
+  /** Título do terreno conforme a vertente (quadra/lote só no condomínio). */
+  title(lot: Lot): string;
+  /** Link de retomada da jornada (terreno + cenário). */
+  resume(lotId: string | null, scenarioId: string | null): string;
   store: Store<UiState>;
   lotById: Map<string, Lot>;
   runtime: () => Runtime | null;

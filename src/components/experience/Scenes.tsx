@@ -1,5 +1,5 @@
 'use client';
-// Texto editorial da jornada — oito cenas sobre o MESMO lugar. Todo o
+// Texto editorial da jornada — oito cenas sobre o MESMO lugar, por vertente. Todo o
 // conteúdo é HTML real (funciona sem WebGL e sem JavaScript).
 import Link from 'next/link';
 import { useEffect, useMemo, useRef } from 'react';
@@ -11,50 +11,26 @@ import {
   STATUS_ORDER,
   applyFilters,
   formatArea,
-  lotTitle,
 } from '@/domain/lots';
-import type { AmenityGroup, LotStatus } from '@/domain/types';
+import { isMasterplan, type AmenityGroup, type LotStatus, type Masterplan } from '@/domain/types';
 import { VERTICALS } from '@/domain/verticals';
-import { SCENES, sceneHeightVh, type SceneId } from '@/features/journey/shots';
-import { MasterplanSvg } from '@/components/map/MasterplanSvg';
+import { experiencePath, studyHref } from '@/domain/study';
+import { sceneById, sceneHeightVh, type SceneId } from '@/features/journey/shots';
+import { StudyMap } from '@/components/map/StudyMap';
 import { InquiryForm } from '@/components/inquiry/InquiryForm';
 import { useExperience, useUi } from './context';
 import { PoiGlyph } from './Stage';
 import { Swatch } from './Swatch';
-
-const scene = (id: SceneId) => SCENES.find((s) => s.id === id)!;
-
-function Scene({ id, children, className }: { id: SceneId; children: React.ReactNode; className?: string }) {
-  const s = scene(id);
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) el.classList.add('is-visible');
-      },
-      { threshold: 0.12 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <section
-      ref={ref}
-      id={s.anchor}
-      className={`scene${className ? ` ${className}` : ''}`}
-      data-scene={id}
-      style={id === 'conversation' ? { minHeight: `${sceneHeightVh(s)}vh` } : { height: `${sceneHeightVh(s)}vh` }}
-      aria-labelledby={`${s.anchor}-t`}
-    >
-      <div className="scene-inner">{children}</div>
-    </section>
-  );
-}
+import { LandScenes } from './LandScenes';
+import { Doors, Scene } from './SceneFrame';
 
 export function Scenes() {
-  const { plan, store, lotById, runtime, selectLot, goTo } = useExperience();
+  const { study } = useExperience();
+  return isMasterplan(study) ? <CondoScenes plan={study} /> : <LandScenes />;
+}
+
+function CondoScenes({ plan }: { plan: Masterplan }) {
+  const { store, lotById, runtime, selectLot, goTo, title, resume } = useExperience();
   const selectedId = useUi((s) => s.selectedLotId);
   const spatial = useUi((s) => s.spatial);
   const filters = useUi((s) => s.filters);
@@ -86,9 +62,9 @@ export function Scenes() {
       development: plan.development,
       lot: focus,
       scenario: focusBuilding ? null : scenario,
-      link: `/empreendimentos/${plan.development.slug}/lotes/${focus.id}`,
+      link: resume(focus.id, focusBuilding ? null : scenario.id),
     }),
-    [plan, focus, focusBuilding, scenario],
+    [plan, focus, focusBuilding, scenario, resume],
   );
 
   const enterExplore = () => runtime()?.enterExplore();
@@ -103,23 +79,7 @@ export function Scenes() {
             O próximo capítulo começa <em>no lugar.</em>
           </h1>
           <p className="lede reveal">Conheça um terreno pelo espaço: chegar, entender o entorno, escolher o lote e imaginar o que pode ser construído.</p>
-          <nav className="doors reveal" aria-label="Vertentes">
-            {VERTICALS.map((v) =>
-              v.state === 'demo-available' ? (
-                <a key={v.id} href="#chegada" className="door is-primary">
-                  <strong>{v.title}</strong>
-                  <span>{v.door}</span>
-                  <small>Estudo 01 · role para entrar</small>
-                </a>
-              ) : (
-                <Link key={v.id} href={`/terrenos/${v.slug}`} className="door">
-                  <strong>{v.title}</strong>
-                  <span>{v.door}</span>
-                  <small>Em estudo</small>
-                </Link>
-              ),
-            )}
-          </nav>
+          <Doors current="condominium" />
         </div>
       </Scene>
 
@@ -207,7 +167,7 @@ export function Scenes() {
             </li>
           </ul>
           <div className="tools reveal">
-            <a className="btn btn-primary" href={`/empreendimentos/${plan.development.slug}#lotes`} data-action="open-browser">
+            <a className="btn btn-primary" href={`${studyHref(plan)}#lotes`} data-action="open-browser">
               Ver lista de lotes
             </a>
             {ready && (
@@ -227,7 +187,7 @@ export function Scenes() {
         </div>
         {showMap && (
           <div className="map2d reveal" data-testid="map2d">
-            <MasterplanSvg plan={plan} selectedId={selectedId} visibleIds={visible} onSelect={(id) => selectLot(id, { open: true })} title={`Mapa 2D — ${plan.development.title}`} />
+            <StudyMap study={plan} selectedId={selectedId} visibleIds={visible} onSelect={(id) => selectLot(id, { open: true })} title={`Mapa 2D — ${plan.development.title}`} />
           </div>
         )}
       </Scene>
@@ -288,7 +248,7 @@ export function Scenes() {
           <div className="featured reveal" data-testid="featured-lot" data-lot={focus.id}>
             <Swatch status={focus.status} />
             <p>
-              <b>{selectedId ? 'Selecionado' : 'Em destaque'}:</b> {lotTitle(focus)} · {formatArea(focus.areaM2)} · {STATUS_LABEL[focus.status]}
+              <b>{selectedId ? 'Selecionado' : 'Em destaque'}:</b> {title(focus)} · {formatArea(focus.areaM2)} · {STATUS_LABEL[focus.status]}
             </p>
             <button type="button" className="btn" onClick={() => selectLot(focus.id, { open: true })} style={{ marginLeft: 'auto' }}>
               Abrir ficha
@@ -306,7 +266,7 @@ export function Scenes() {
           </h2>
           {focusBuilding ? (
             <p className="lede reveal">
-              {lotTitle(focus)} já tem a {focusBuilding.label} no cenário. Escolha outro lote para comparar volumetrias.
+              {title(focus)} já tem a {focusBuilding.label} no cenário. Escolha outro lote para comparar volumetrias.
             </p>
           ) : (
             <>

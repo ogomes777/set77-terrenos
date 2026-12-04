@@ -3,9 +3,11 @@
 // camadas editoriais/comerciais que funcionam com ou sem WebGL.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getRepository } from '@/adapters/repository';
-import { STATUS_LABEL, lotTitle } from '@/domain/lots';
+import { STATUS_LABEL } from '@/domain/lots';
+import { parcelTitle, verticalById } from '@/domain/verticals';
+import { lotParam, resumeHref } from '@/domain/study';
 import { transition } from '@/features/journey/machine';
-import { SCENES, sceneAt } from '@/features/journey/shots';
+import { JOURNEYS, sceneAt } from '@/features/journey/shots';
 import { createStore, initialUiState, loadFavorites, saveFavorites, type UiState } from '@/features/selection/store';
 import type { Runtime } from '@/spatial/runtime';
 import { SiteFooter, SiteHeader } from '@/components/site/SiteChrome';
@@ -19,11 +21,14 @@ import { Announcer, ChapterNav, HeaderActions, InquiryDialog, ModeBar, Notice } 
 
 const FREE = new Set<UiState['journey']>(['enteringExplore', 'explore', 'leavingExplore']);
 const TOUR = new Set<UiState['journey']>(['enteringTour', 'tour', 'leavingTour']);
+const FLAT = new Set<UiState['spatial']>(['unsupported', 'declined', 'error', 'lost']);
 
 export function Experience({ slug }: { slug: string }) {
-  const plan = useMemo(() => getRepository().masterplanBySlug(slug)!, [slug]);
-  const lotById = useMemo(() => new Map(plan.lots.map((l) => [l.id, l])), [plan]);
-  const [store] = useState(() => createStore(initialUiState(plan.scenarios[0].id)));
+  const study = useMemo(() => getRepository().studyBySlug(slug)!, [slug]);
+  const vertical = verticalById(study.development.vertical);
+  const journey = JOURNEYS[vertical.id];
+  const lotById = useMemo(() => new Map(study.lots.map((l) => [l.id, l])), [study]);
+  const [store] = useState(() => createStore({ ...initialUiState(study.scenarios[0].id), scene: journey.scenes[0].id }));
   const runtimeRef = useRef<Runtime | null>(null);
   const journeyRef = useRef<HTMLElement>(null);
   const metrics = useRef({ top: 0, span: 1 });
@@ -39,7 +44,11 @@ export function Experience({ slug }: { slug: string }) {
 
   const api = useMemo<ExperienceApi>(() => {
     const a: ExperienceApi = {
-      plan,
+      study,
+      vertical,
+      journey,
+      title: (lot) => parcelTitle(lot, vertical.id),
+      resume: (lotId, scenarioId) => resumeHref(study, lotId, scenarioId),
       store,
       lotById,
       qa: false,
@@ -74,7 +83,7 @@ export function Experience({ slug }: { slug: string }) {
       },
     };
     return a;
-  }, [plan, store, lotById]);
+  }, [study, vertical, journey, store, lotById]);
   api.qa = qa;
 
   // medidas da jornada (fonte do progresso)
@@ -100,11 +109,16 @@ export function Experience({ slug }: { slug: string }) {
     mq.addEventListener('change', syncMotion);
     store.setState({ favorites: loadFavorites() });
 
-    const deep = params.get('lote');
+    // deep link: ?lote= (condomínio) ou ?terreno= (terrenos livres); ?cenario= restaura o cenário
+    const n = vertical.nouns;
+    const cen = params.get('cenario');
+    if (cen && study.scenarios.some((s) => s.id === cen)) store.setState({ scenarioId: cen });
+    const deep = params.get(lotParam(vertical.id)) ?? params.get('lote') ?? params.get('terreno');
     if (deep) {
       const lot = lotById.get(deep);
-      if (!lot) setNotice(`Lote “${deep.slice(0, 40)}” não encontrado neste estudo. Escolha outro no mapa ou na lista.`);
-      else if (lot.publication !== 'published') setNotice(`${lotTitle(lot)} foi retirado do estudo e não está mais publicado. Escolha outro lote no mapa ou na lista.`);
+      const Noun = n.one.charAt(0).toUpperCase() + n.one.slice(1);
+      if (!lot) setNotice(`${Noun} “${deep.slice(0, 40)}” não ${n.feminine ? 'encontrada' : 'encontrado'} neste estudo. Escolha ${n.feminine ? 'outra' : 'outro'} no mapa ou na lista.`);
+      else if (lot.publication !== 'published') setNotice(`${parcelTitle(lot, vertical.id)} foi ${n.feminine ? 'retirada' : 'retirado'} do estudo e não está mais ${n.feminine ? 'publicada' : 'publicado'}. Escolha ${n.feminine ? 'outra' : 'outro'} no mapa ou na lista.`);
       else api.selectLot(lot.id, { open: true });
     }
     document.documentElement.classList.add('has-experience');
@@ -112,7 +126,7 @@ export function Experience({ slug }: { slug: string }) {
       mq.removeEventListener('change', syncMotion);
       document.documentElement.classList.remove('has-experience');
     };
-  }, [api, lotById, store]);
+  }, [api, lotById, store, study, vertical]);
 
   // efeitos colaterais do estado: classes, URL, favoritos, anúncios
   useEffect(() => {
@@ -127,26 +141,38 @@ export function Experience({ slug }: { slug: string }) {
         html.classList.toggle('is-touring', tour);
         html.classList.toggle('is-locked', free || tour);
       }
+      if (s.spatial !== prev.spatial) {
+        // sem cena 3D, o texto volta ao fluxo normal da página (mapa e controles sempre alcançáveis)
+        html.classList.toggle('is-flat', FLAT.has(s.spatial));
+      }
       if ((s.spatial === 'lost' || s.spatial === 'error') && s.spatial !== prev.spatial) {
         const j = transition(s.journey, 'fail');
         if (j) store.setState({ journey: j });
       }
       if (s.favorites !== prev.favorites) saveFavorites(s.favorites);
-      if (s.selectedLotId !== prev.selectedLotId) {
+      if (s.selectedLotId !== prev.selectedLotId || s.scenarioId !== prev.scenarioId) {
+        // URL de retomada: terreno e cenário, sem dado pessoal
         const u = new URL(window.location.href);
-        if (s.selectedLotId) u.searchParams.set('lote', s.selectedLotId);
-        else u.searchParams.delete('lote');
+        const key = lotParam(vertical.id);
+        if (s.selectedLotId) u.searchParams.set(key, s.selectedLotId);
+        else u.searchParams.delete(key);
+        if (s.scenarioId !== study.scenarios[0].id) u.searchParams.set('cenario', s.scenarioId);
+        else u.searchParams.delete('cenario');
         window.history.replaceState(window.history.state, '', u);
+      }
+      if (s.selectedLotId !== prev.selectedLotId) {
         const lot = s.selectedLotId ? lotById.get(s.selectedLotId) : null;
-        if (lot) api.announce(`${lotTitle(lot)} selecionado. ${STATUS_LABEL[lot.status]}.`);
+        const fem = vertical.nouns.feminine;
+        if (lot) api.announce(`${parcelTitle(lot, vertical.id)} ${fem ? 'selecionada' : 'selecionado'}. ${lot.status === 'unknown' ? 'Situação não informada (estudo conceitual).' : `${STATUS_LABEL[lot.status]}.`}`);
       }
       prev = s;
     });
+    html.classList.toggle('is-flat', FLAT.has(prev.spatial));
     return () => {
       unsub();
-      html.classList.remove('is-exploring', 'is-touring', 'is-locked');
+      html.classList.remove('is-exploring', 'is-touring', 'is-locked', 'is-flat');
     };
-  }, [api, lotById, store]);
+  }, [api, lotById, store, study, vertical]);
 
   // cena ativa do texto: troca sincronizada ao progresso da rolagem (sem texto passando sob o cabeçalho)
   useEffect(() => {
@@ -156,7 +182,7 @@ export function Experience({ slug }: { slug: string }) {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const id = sceneAt(api.getProgress()).id;
+      const id = sceneAt(journey, api.getProgress()).id;
       if (id === current) return;
       sections.get(current)?.classList.remove('is-active');
       sections.get(id)?.classList.add('is-active', 'is-visible');
@@ -169,9 +195,12 @@ export function Experience({ slug }: { slug: string }) {
     };
     // Tab em um texto de outra cena leva a jornada até ela
     const onFocus = (e: FocusEvent) => {
+      // modo plano (sem 3D): as cenas estão em fluxo normal e o foco já rola até o elemento.
+      // Saltar para a posição da cena no layout fixo moveria a página entre o mousedown e o click.
+      if (document.documentElement.classList.contains('is-flat')) return;
       const sec = (e.target as HTMLElement).closest<HTMLElement>('section[data-scene]');
       if (!sec || sec.classList.contains('is-active')) return;
-      const def = SCENES.find((x) => x.id === sec.dataset.scene);
+      const def = journey.scenes.find((x) => x.id === sec.dataset.scene);
       if (!def) return;
       const m = metrics.current;
       window.scrollTo({ top: m.top + (def.range[0] + (def.range[1] - def.range[0]) * 0.3) * m.span, behavior: 'auto' });
@@ -188,7 +217,7 @@ export function Experience({ slug }: { slug: string }) {
       cancelAnimationFrame(raf);
       document.documentElement.classList.remove('is-flow');
     };
-  }, [api]);
+  }, [api, journey]);
 
   // teclado global: ESC fecha a camada mais recente; setas no tour
   useEffect(() => {
@@ -233,7 +262,7 @@ export function Experience({ slug }: { slug: string }) {
     <ExperienceContext.Provider value={api}>
       <SiteHeader actions={<HeaderActions />} />
       <Stage runtimeRef={runtimeRef} />
-      <main id="conteudo" ref={journeyRef} className="journey" tabIndex={-1}>
+      <main id="conteudo" ref={journeyRef} className="journey" data-vertical={vertical.id} tabIndex={-1}>
         <Scenes />
       </main>
       <SiteFooter />

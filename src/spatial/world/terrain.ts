@@ -47,7 +47,9 @@ function groundColor(x: number, y: number, h: number, slope: number, out: THREE.
   return out;
 }
 
-function grid(x0: number, y0: number, x1: number, y1: number, step: number, sinkInside?: { x0: number; y0: number; x1: number; y1: number }) {
+type ColorFn = (x: number, y: number, h: number, slope: number, out: THREE.Color) => THREE.Color;
+
+function grid(x0: number, y0: number, x1: number, y1: number, step: number, colorAt: ColorFn, sinkInside?: { x0: number; y0: number; x1: number; y1: number }) {
   const nx = Math.round((x1 - x0) / step);
   const ny = Math.round((y1 - y0) / step);
   const count = (nx + 1) * (ny + 1);
@@ -87,7 +89,7 @@ function grid(x0: number, y0: number, x1: number, y1: number, step: number, sink
   for (let v = 0; v < count; v++) {
     const x = pos[v * 3], h = pos[v * 3 + 1], y = -pos[v * 3 + 2];
     const slope = 1 - nrm.getY(v);
-    groundColor(x, y, h, Math.min(1, slope * 3.2), c);
+    colorAt(x, y, h, Math.min(1, slope * 3.2), c);
     col[v * 3] = c.r; col[v * 3 + 1] = c.g; col[v * 3 + 2] = c.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -96,7 +98,33 @@ function grid(x0: number, y0: number, x1: number, y1: number, step: number, sink
 
 export const INNER = { x0: -480, y0: -420, x1: 480, y1: 480 };
 
-export function buildTerrain(quality: 'full' | 'balanced' | 'static') {
+/** Grade fina (perto do estudo) + grade larga (entorno), cor por vértice. */
+export interface TerrainSpec {
+  inner: { x0: number; y0: number; x1: number; y1: number };
+  innerStep: number;
+  outerHalf: number;
+  outerStep: number;
+  colorAt: ColorFn;
+}
+
+export const CONDO_TERRAIN = (quality: 'full' | 'balanced' | 'static'): TerrainSpec => ({
+  inner: INNER,
+  innerStep: quality === 'full' ? 4 : 5,
+  outerHalf: 3000,
+  outerStep: 30,
+  colorAt: groundColor,
+});
+
+export interface TerrainBuild {
+  group: THREE.Group;
+  material: THREE.MeshStandardMaterial;
+  inner: THREE.Mesh;
+  spec: TerrainSpec;
+  /** Recalcula alturas, normais e cor da grade fina numa janela (platô de implantação). */
+  updateWindow(x0: number, y0: number, x1: number, y1: number): void;
+}
+
+export function buildTerrain(quality: 'full' | 'balanced' | 'static', spec: TerrainSpec = CONDO_TERRAIN(quality)): TerrainBuild {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 });
   // Microvariação procedural (grama/solo) em espaço de mundo: dá matéria ao chão
   // de perto sem textura baixada. Ruído de valor barato, 2 oitavas + faixas de corte.
@@ -119,21 +147,63 @@ float tNoise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
 {
   vec2 q = vWPos.xz;
   float n = tNoise(q / 2.6) * 0.55 + tNoise(q / 9.0) * 0.45;
+  float m = tNoise(q / 37.0) * 0.6 + tNoise(q / 120.0) * 0.4;
   float stripes = 0.5 + 0.5 * sin(q.x * 0.31 + tNoise(q / 40.0) * 2.0);
   float lawn = step(vWPos.y, 400.0);
-  diffuseColor.rgb *= mix(0.9, 1.06, n) * mix(1.0, mix(0.975, 1.02, stripes), lawn);
+  diffuseColor.rgb *= mix(0.9, 1.06, n) * mix(0.94, 1.05, m) * mix(1.0, mix(0.975, 1.02, stripes), lawn);
 }`,
       );
   };
-  const innerStep = quality === 'full' ? 4 : 5;
-  const inner = new THREE.Mesh(grid(INNER.x0, INNER.y0, INNER.x1, INNER.y1, innerStep), mat);
+  mat.customProgramCacheKey = () => 'terrenos-terrain-v2';
+  const I = spec.inner;
+  const innerGeo = grid(I.x0, I.y0, I.x1, I.y1, spec.innerStep, spec.colorAt);
+  const inner = new THREE.Mesh(innerGeo, mat);
   inner.receiveShadow = true;
   inner.name = 'terrain-inner';
-  const outer = new THREE.Mesh(grid(-3000, -3000, 3000, 3000, 30, INNER), mat);
+  const H = spec.outerHalf;
+  const outer = new THREE.Mesh(grid(-H, -H, H, H, spec.outerStep, spec.colorAt, I), mat);
   outer.receiveShadow = true;
   outer.name = 'terrain-outer';
   const group = new THREE.Group();
   group.name = 'terrain';
   group.add(inner, outer);
-  return { group, material: mat };
+
+  const nx = Math.round((I.x1 - I.x0) / spec.innerStep);
+  const pos = innerGeo.getAttribute('position') as THREE.BufferAttribute;
+  const nrm = innerGeo.getAttribute('normal') as THREE.BufferAttribute;
+  const col = innerGeo.getAttribute('color') as THREE.BufferAttribute;
+  const c = new THREE.Color();
+  const n = new THREE.Vector3();
+  return {
+    group,
+    material: mat,
+    inner,
+    spec,
+    updateWindow(x0, y0, x1, y1) {
+      const st = spec.innerStep;
+      const i0 = Math.max(0, Math.floor((x0 - I.x0) / st));
+      const i1 = Math.min(nx, Math.ceil((x1 - I.x0) / st));
+      const ny = Math.round((I.y1 - I.y0) / st);
+      const j0 = Math.max(0, Math.floor((y0 - I.y0) / st));
+      const j1 = Math.min(ny, Math.ceil((y1 - I.y0) / st));
+      if (i0 > i1 || j0 > j1) return;
+      for (let j = j0; j <= j1; j++) {
+        for (let i = i0; i <= i1; i++) {
+          const v = j * (nx + 1) + i;
+          const x = I.x0 + i * st, y = I.y0 + j * st;
+          const h = heightAt(x, y);
+          pos.setY(v, h);
+          const e = st * 0.5;
+          n.set(heightAt(x - e, y) - heightAt(x + e, y), 2 * e, -(heightAt(x, y - e) - heightAt(x, y + e))).normalize();
+          nrm.setXYZ(v, n.x, n.y, n.z);
+          spec.colorAt(x, y, h, Math.min(1, (1 - n.y) * 3.2), c);
+          col.setXYZ(v, c.r, c.g, c.b);
+        }
+      }
+      pos.needsUpdate = true;
+      nrm.needsUpdate = true;
+      col.needsUpdate = true;
+      innerGeo.computeBoundingSphere();
+    },
+  };
 }

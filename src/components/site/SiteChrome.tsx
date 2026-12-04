@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 import { SITE } from '@/config/site';
 import { VERTICALS } from '@/domain/verticals';
 import { DEMO_MASTERPLAN } from '@/adapters/demo/repository';
+import { getRepository } from '@/adapters/repository';
+import { experiencePath, studyHref } from '@/domain/study';
 
 export function SiteHeader({ actions }: { actions?: ReactNode }) {
   return (
@@ -18,8 +20,8 @@ export function SiteHeader({ actions }: { actions?: ReactNode }) {
           <Link className="btn btn-quiet hide-sm" href="/#territorio">
             Vertentes
           </Link>
-          <Link className="btn btn-quiet" href={`/empreendimentos/${DEMO_MASTERPLAN.development.slug}`}>
-            Lotes
+          <Link className="btn btn-quiet" href={studyHref(DEMO_MASTERPLAN)}>
+            Estudos
           </Link>
           <Link className="btn btn-primary" href="/#conversar">
             Conversar
@@ -51,20 +53,21 @@ export function SiteFooter() {
           <ul>
             {VERTICALS.map((v) => (
               <li key={v.id}>
-                <Link href={`/terrenos/${v.slug}`}>{v.title}</Link> <span className="note">· {v.state === 'in-study' ? 'em estudo' : 'estudo navegável'}</span>
+                <Link href={experiencePath(v.id)}>{v.title}</Link> <span className="note">· jornada navegável</span>
               </li>
             ))}
           </ul>
         </div>
         <div>
-          <p className="eyebrow">{d.shortTitle}</p>
+          <p className="eyebrow">Estudos conceituais</p>
           <ul>
-            <li>
-              <Link href={`/empreendimentos/${d.slug}`}>Masterplan e lotes</Link>
-            </li>
-            <li>
-              <Link href={`/empreendimentos/${d.slug}/lotes/${d.featuredLotId}`}>Lote em destaque</Link>
-            </li>
+            {getRepository()
+              .allStudies()
+              .map((st) => (
+                <li key={st.development.id}>
+                  <Link href={studyHref(st)}>{st.development.shortTitle}</Link> <span className="note">· {st.lots.filter((l) => l.publication === 'published').length} {VERTICALS.find((v) => v.id === st.development.vertical)?.nouns.many}</span>
+                </li>
+              ))}
             <li>
               <Link href="/#conversar">Conversar</Link>
             </li>

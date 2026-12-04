@@ -261,6 +261,34 @@ h2.display {
 .stage.is-ready .stage-poster {
   opacity: 0;
 }
+/* pôster de cada vertente: quadro de abertura renderizado da própria cena
+   (scripts/qa/render-posters.mjs) — visível enquanto o 3D carrega e quando ele não existe */
+.stage[data-vertical='condominium'] .stage-poster {
+  background-image: url('/posters/condominium-wide.jpg');
+}
+.stage[data-vertical='nature'] .stage-poster {
+  background-image: url('/posters/nature-wide.jpg');
+}
+.stage[data-vertical='industrial'] .stage-poster {
+  background-image: url('/posters/industrial-wide.jpg');
+}
+.stage[data-vertical='estates'] .stage-poster {
+  background-image: url('/posters/estates-wide.jpg');
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  .stage[data-vertical='condominium'] .stage-poster {
+    background-image: url('/posters/condominium-tall.jpg');
+  }
+  .stage[data-vertical='nature'] .stage-poster {
+    background-image: url('/posters/nature-tall.jpg');
+  }
+  .stage[data-vertical='industrial'] .stage-poster {
+    background-image: url('/posters/industrial-tall.jpg');
+  }
+  .stage[data-vertical='estates'] .stage-poster {
+    background-image: url('/posters/estates-tall.jpg');
+  }
+}
 html.is-exploring .stage canvas {
   touch-action: none;
 }
@@ -315,6 +343,99 @@ html.is-exploring .poi[data-visible='true'] {
   padding: 5px 10px;
   border-radius: 999px;
   white-space: nowrap;
+}
+
+/* etiquetas de terreno (vertentes sem quadra/lote): código e nome, área abaixo */
+.poi-parcel {
+  transform-origin: 0 0;
+}
+.poi-parcel[data-visible='true'] {
+  pointer-events: auto;
+}
+.parcel-tag {
+  display: grid;
+  gap: 1px;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 6px 11px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(23, 37, 31, 0.16);
+  background: rgba(243, 240, 233, 0.94);
+  color: var(--ink);
+  box-shadow: 0 8px 22px rgba(23, 37, 31, 0.16);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  font: inherit;
+  position: relative;
+}
+.parcel-tag::after {
+  /* haste até o chão */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 1px;
+  height: 10px;
+  background: rgba(23, 37, 31, 0.45);
+}
+.parcel-tag b {
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.parcel-tag span {
+  font-size: 11.5px;
+  color: var(--mineral);
+}
+.poi-parcel[data-selected='true'] .parcel-tag {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.poi-parcel[data-selected='true'] .parcel-tag span {
+  color: rgba(243, 240, 233, 0.75);
+}
+.poi-parcel[data-selected='true'] .parcel-tag::after {
+  background: var(--ink);
+}
+.parcel-tag:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.poi-landmark .poi-dot {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+}
+.poi-landmark .poi-label {
+  margin-top: -13px;
+  font-weight: 550;
+  background: rgba(243, 240, 233, 0.92);
+  color: var(--ink);
+  border: 1px solid rgba(23, 37, 31, 0.14);
+}
+/* mapa 2D dos terrenos livres */
+.land-map {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.land-map .lot.parcel {
+  stroke: rgba(23, 37, 31, 0.7);
+  transition: fill 0.2s var(--ease);
+}
+.land-map a:hover .lot.parcel,
+.land-map a:focus-visible .lot.parcel {
+  fill: rgba(217, 165, 91, 0.3);
+}
+.land-map .lot.parcel.is-dim {
+  opacity: 0.35;
+}
+.land-map .lot.parcel.is-selected {
+  stroke: #9a6420;
+}
+.parcel-picker .chip b {
+  margin-right: 6px;
 }
 
 /* ---------------- jornada ---------------- */
@@ -1365,21 +1486,37 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
   overflow-x: clip;
 }
 /* celular: o texto fixo de cada cena precisa caber na tela (não há rolagem dentro da camada fixa).
-   Em "imaginar", o resumo aparece só no cenário escolhido; em telas baixas o texto de apoio sai
+   Em "imaginar" e "implantação", os cenários viram fichas só com o nome; em telas baixas o texto de apoio sai
    (o aviso de recuos demonstrativos continua) */
 @media (max-width: 899px) {
+  /* cenários viram fichas compactas: a construção precisa da faixa livre abaixo do texto */
   .scenarios {
-    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
   }
   .scenario {
-    padding: 10px 12px;
+    grid-template-columns: 16px auto;
+    gap: 8px;
+    padding: 7px 13px 7px 10px;
+    border-radius: 999px;
   }
-  .scenario:not(:has(input:checked)) span > span {
+  .scenario input {
+    width: 15px;
+    height: 15px;
+  }
+  .scenario b {
+    font-size: 14px;
+  }
+  .scenario span > span,
+  .scenario em {
     display: none;
   }
 }
 @media (max-width: 899px) and (max-height: 760px) {
-  .scene[data-scene='imagine'] .lede {
+  .scene[data-scene='imagine'] .lede,
+  .scene[data-scene='implant'] .lede {
     display: none;
   }
 }
@@ -1391,4 +1528,38 @@ html.is-flow .chapters a[aria-current='step']:not(:hover):not(:focus-visible) sp
 .js:not(.has-experience) .scene[data-scene='territory'] .reveal {
   opacity: 1;
   transform: none;
+}
+
+/* ---------------- sem cena 3D: texto em fluxo normal ----------------
+   A camada fixa existe para sincronizar texto e câmera. Sem 3D (sem WebGL 2, economia de
+   dados, falha ou perda do contexto), cada cena volta ao fluxo da página: o mapa 2D e os
+   controles ficam alcançáveis em qualquer altura de tela, sobre o pôster da vertente. */
+html.js.is-flat .scene:not([data-scene='conversation']) .scene-inner {
+  position: relative;
+  inset: auto;
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+  opacity: 1;
+}
+html.js.is-flat .scene:not(.is-active) .scene-inner,
+html.js.is-flat .scene:not(.is-active) .scene-inner * {
+  pointer-events: auto !important;
+}
+html.js.is-flat .reveal {
+  opacity: 1;
+  transform: none;
+}
+html.js.is-flat .scene {
+  height: auto !important;
+}
+
+/* sobre a cena 3D (mata escura, asfalto) o botão de contorno perdia contraste: ganha fundo de papel,
+   como as fichas. Fora da camada fixa (página estática, modo plano) continua transparente. */
+html.js:not(.is-flat) .scene .tools .btn:not(.btn-primary):not([aria-pressed='true']) {
+  background: rgba(243, 240, 233, 0.88);
+  backdrop-filter: blur(4px);
+}
+html.js:not(.is-flat) .scene .tools .btn-quiet:not([aria-pressed='true']) {
+  border-color: var(--line);
 }

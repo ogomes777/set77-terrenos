@@ -4,6 +4,7 @@
 import type { Masterplan } from '@/domain/types';
 import { STATUS_COLOR, STATUS_LABEL, STATUS_PATTERN, formatArea, lotTitle } from '@/domain/lots';
 import { bbox } from '@/domain/geometry';
+import { lotHref } from '@/domain/study';
 
 interface Props {
   plan: Masterplan;
@@ -15,10 +16,6 @@ interface Props {
 }
 
 const pts = (ring: [number, number][]) => ring.map(([x, y]) => `${x.toFixed(1)},${(-y).toFixed(1)}`).join(' ');
-
-export function lotHref(plan: Masterplan, id: string) {
-  return `/empreendimentos/${plan.development.slug}/lotes/${id}`;
-}
 
 export function MasterplanSvg({ plan, selectedId = null, visibleIds = null, onSelect, title = 'Mapa do masterplan', compact = false }: Props) {
   const b = bbox(plan.site.boundary);

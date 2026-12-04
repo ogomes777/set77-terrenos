@@ -205,7 +205,9 @@ export function buildSite(plan: Masterplan, M: MaterialSet): SiteBuild {
       b.add('wall', planBox(mx, my, len + 0.3, 0.35, 2.4, h0 - 0.3, ang));
     }
   }
-  // Piscinas: deck elevado, espelho d'água rente, bordas e raias
+  // Piscinas: deck elevado COM VÃOS, tanque rebaixado (fundo, paredes, raias) e lâmina
+  // d'água própria. Antes a água ficava 6 cm acima de um deck com deslocamento de
+  // profundidade e sumia em vistas oblíquas (as piscinas não apareciam na cena).
   const water = new Buckets();
   {
     const p1 = amenity(plan, 'piscina-olimpica-1').footprint;
@@ -214,24 +216,57 @@ export function buildSite(plan: Masterplan, M: MaterialSet): SiteBuild {
     const deck = POOL_DECK;
     const kids = { cx: -2, cy: -62, w: 24, d: 18 };
     const y0 = Math.min(baseHeight(deck.cx, deck.cy, deck.w, deck.d), baseHeight(kids.cx, kids.cy, kids.w, kids.d)) + 0.1;
-    b.add('deck', planBox(deck.cx, deck.cy, deck.w, deck.d, 0.8, y0 - 0.5));
-    b.add('deck', planBox(kids.cx, kids.cy, kids.w, kids.d, 0.8, y0 - 0.5));
     const top = y0 + 0.3;
-    for (const p of [p1, p2, pk]) {
-      water.add('water', planBox(p.cx, p.cy, p.w, p.d, 0.06, top + 0.005));
-      b.add('concrete', planBox(p.cx, p.cy + p.d / 2 + 0.25, p.w + 1, 0.5, 0.1, top));
-      b.add('concrete', planBox(p.cx, p.cy - p.d / 2 - 0.25, p.w + 1, 0.5, 0.1, top));
-      b.add('concrete', planBox(p.cx + p.w / 2 + 0.25, p.cy, 0.5, p.d, 0.1, top));
-      b.add('concrete', planBox(p.cx - p.w / 2 - 0.25, p.cy, 0.5, p.d, 0.1, top));
-    }
-    for (const p of [p1, p2]) {
-      for (let i = 1; i < 10; i++) b.add('frame', planBox(p.cx, p.cy - p.d / 2 + (p.d * i) / 10, p.w - 1, 0.1, 0.03, top + 0.06));
+    // profundidade VISUAL rasa: o relevo sob o deck fica no nível do platô (poolH) e
+    // cobriria um fundo mais baixo; o fundo de pastilha fica logo acima dele
+    const pools = [
+      { f: p1, depth: 0.34, lanes: 10 },
+      { f: p2, depth: 0.34, lanes: 10 },
+      { f: pk, depth: 0.3, lanes: 0 },
+    ];
+    // deck recortado: grade pelas bordas das piscinas, sem as células ocupadas por elas
+    const deckWithHoles = (dk: { cx: number; cy: number; w: number; d: number }) => {
+      const x0 = dk.cx - dk.w / 2, x1 = dk.cx + dk.w / 2, ya = dk.cy - dk.d / 2, yb = dk.cy + dk.d / 2;
+      const inside = pools.map((q) => q.f).filter((f) => f.cx - f.w / 2 >= x0 && f.cx + f.w / 2 <= x1 && f.cy - f.d / 2 >= ya && f.cy + f.d / 2 <= yb);
+      const xs = [...new Set([x0, x1, ...inside.flatMap((f) => [f.cx - f.w / 2, f.cx + f.w / 2])])].sort((a, b) => a - b);
+      const ys = [...new Set([ya, yb, ...inside.flatMap((f) => [f.cy - f.d / 2, f.cy + f.d / 2])])].sort((a, b) => a - b);
+      for (let i = 0; i < xs.length - 1; i++)
+        for (let j = 0; j < ys.length - 1; j++) {
+          const cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
+          const w = xs[i + 1] - xs[i], d = ys[j + 1] - ys[j];
+          if (w < 0.01 || d < 0.01) continue;
+          if (inside.some((f) => Math.abs(cx - f.cx) < f.w / 2 && Math.abs(cy - f.cy) < f.d / 2)) continue;
+          b.add('deck', planBox(cx, cy, w, d, 0.8, y0 - 0.5));
+        }
+    };
+    deckWithHoles(deck);
+    deckWithHoles(kids);
+    for (const { f, depth, lanes } of pools) {
+      const fl = top - depth;
+      b.add('poolTile', planBox(f.cx, f.cy, f.w, f.d, 0.12, fl - 0.12));
+      b.add('poolTile', planBox(f.cx, f.cy + f.d / 2 - 0.1, f.w, 0.2, depth, fl));
+      b.add('poolTile', planBox(f.cx, f.cy - f.d / 2 + 0.1, f.w, 0.2, depth, fl));
+      b.add('poolTile', planBox(f.cx + f.w / 2 - 0.1, f.cy, 0.2, f.d, depth, fl));
+      b.add('poolTile', planBox(f.cx - f.w / 2 + 0.1, f.cy, 0.2, f.d, depth, fl));
+      // marcas de raia no fundo e boias de raia na superfície (piscinas olímpicas)
+      for (let i = 0; i < lanes; i++) {
+        const ly = f.cy - f.d / 2 + (f.d * (i + 0.5)) / lanes;
+        b.add('laneMark', planBox(f.cx, ly, f.w - 4, 0.3, 0.02, fl + 0.005));
+      }
+      for (let i = 1; i < lanes; i++) b.add('laneRope', planBox(f.cx, f.cy - f.d / 2 + (f.d * i) / lanes, f.w - 0.6, 0.09, 0.06, top - 0.16));
+      b.add('poolWater', planBox(f.cx, f.cy, f.w - 0.2, f.d - 0.2, 0.02, top - 0.14));
+      // borda (pedra de coroamento)
+      b.add('concrete', planBox(f.cx, f.cy + f.d / 2 + 0.25, f.w + 1, 0.5, 0.08, top));
+      b.add('concrete', planBox(f.cx, f.cy - f.d / 2 - 0.25, f.w + 1, 0.5, 0.08, top));
+      b.add('concrete', planBox(f.cx + f.w / 2 + 0.25, f.cy, 0.5, f.d, 0.08, top));
+      b.add('concrete', planBox(f.cx - f.w / 2 - 0.25, f.cy, 0.5, f.d, 0.08, top));
     }
     // espreguiçadeiras
     for (let i = 0; i < 8; i++) b.add('furniture', planBox(-92 + i * 6, -90, 0.8, 2, 0.4, top));
     // pergolado de madeira junto às piscinas
-    for (let i = 0; i < 10; i++) b.add('wood', planBox(-36, -86 + i * 3.2, 7, 0.18, 0.25, top + 3));
-    for (const [dx, dy] of [[-39, -86], [-33, -86], [-39, -57.5], [-33, -57.5]]) b.add('wood', planBox(dx, dy, 0.25, 0.25, 3, top));
+    // (entre a cabeceira da piscina 1 e a borda do deck, sem invadir a água)
+    for (let i = 0; i < 10; i++) b.add('wood', planBox(-33.2, -86 + i * 3.2, 5.6, 0.18, 0.25, top + 3));
+    for (const [dx, dy] of [[-35.6, -86], [-30.8, -86], [-35.6, -57.5], [-30.8, -57.5]]) b.add('wood', planBox(dx, dy, 0.25, 0.25, 3, top));
   }
   // Playground
   {
@@ -243,6 +278,11 @@ export function buildSite(plan: Masterplan, M: MaterialSet): SiteBuild {
     b.add('frame', planBox(p.cx + 4, p.cy + 3, 6, 0.15, 0.15, y0 + 2.6));
     for (const dx of [1, 7]) b.add('frame', planBox(p.cx + dx, p.cy + 3, 0.15, 1.6, 2.6, y0 + 0.1));
     b.add('furniture', planBox(p.cx - 1.5, p.cy - 4, 4.5, 1.1, 0.25, y0 + 0.8, 0.35));
+    // escorregador saindo da torre e gangorra: leitura de playground também de longe
+    const slide = new THREE.BoxGeometry(0.9, 0.12, 4.6).rotateX(-0.5).translate(p.cx - 5, y0 + 1.25, -(p.cy - 4.1));
+    b.add('rack', slide);
+    b.add('wood', planBox(p.cx + 5, p.cy - 4.5, 0.3, 0.3, 0.5, y0 + 0.1));
+    b.add('rack', new THREE.BoxGeometry(4.2, 0.12, 0.35).rotateZ(0.18).translate(p.cx + 5, y0 + 0.62, -(p.cy - 4.5)));
   }
   // Quadras: superfície texturizada + alambrado/torres de luz
   const courts = new THREE.Group();

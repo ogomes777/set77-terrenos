@@ -17,7 +17,7 @@ function rng(seed: number) {
 }
 
 /** Árvore de copa arredondada (mata/cerrado estilizado) com cor por vértice. */
-function treeGeometry(detail: number) {
+export function treeGeometry(detail: number) {
   const canopy = new THREE.IcosahedronGeometry(1, detail);
   canopy.scale(1, 0.82, 1).translate(0, 1.55, 0);
   // irregularidade suave na copa

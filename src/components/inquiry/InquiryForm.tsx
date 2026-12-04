@@ -3,9 +3,9 @@
 // localmente" com resumo copiável. Interesse NÃO é reserva.
 import { useId, useMemo, useRef, useState } from 'react';
 import { SITE } from '@/config/site';
-import { STATUS_LABEL, formatArea, lotTitle } from '@/domain/lots';
+import { STATUS_LABEL, formatArea } from '@/domain/lots';
 import type { InquiryResult } from '@/domain/types';
-import { verticalById } from '@/domain/verticals';
+import { nounsFor, parcelTitle, verticalById } from '@/domain/verticals';
 import {
   buildInput,
   buildSummary,
@@ -112,7 +112,7 @@ export function InquiryForm({ ctx, heading = 'Conversar com contexto', headingLe
             Número comercial ainda não configurado — nenhum telefone de outro projeto é reaproveitado.
           </p>
         )}
-        <p className="note">Registrar interesse não reserva o lote. Disponibilidade e condições só são confirmadas pelo atendimento.</p>
+        <p className="note">Registrar interesse não reserva {nounsFor(ctx.vertical).the}. Disponibilidade e condições só são confirmadas pelo atendimento.</p>
       </div>
     );
   }
@@ -183,7 +183,7 @@ export function InquiryForm({ ctx, heading = 'Conversar com contexto', headingLe
         </label>
       </div>
       <p className="note" style={{ marginTop: 14 }}>
-        Usamos esses dados apenas para responder a este interesse ({SITE.noticeVersion}). Em demonstração, nada sai deste navegador. Registrar interesse não reserva o lote.
+        Usamos esses dados apenas para responder a este interesse ({SITE.noticeVersion}). Em demonstração, nada sai deste navegador. Registrar interesse não reserva {nounsFor(ctx.vertical).the}.
       </p>
       {phase === 'error' && (
         <p className="field-error" role="alert">
@@ -200,29 +200,30 @@ export function InquiryForm({ ctx, heading = 'Conversar com contexto', headingLe
 }
 
 function ContextSummary({ ctx }: { ctx: InquiryContext }) {
+  const noun = nounsFor(ctx.vertical).one;
   return (
     <dl className="facts-dl" style={{ marginTop: 14 }} data-testid="inquiry-context">
-      {ctx.development ? (
+      <dt>Vertente</dt>
+      <dd>{verticalById(ctx.vertical).title}</dd>
+      {ctx.development && (
         <>
           <dt>Estudo</dt>
           <dd>{ctx.development.title}</dd>
         </>
-      ) : (
-        <>
-          <dt>Vertente</dt>
-          <dd>{verticalById(ctx.vertical).title}</dd>
-        </>
       )}
       {ctx.lot && (
         <>
-          <dt>Lote</dt>
+          <dt>{noun.charAt(0).toUpperCase() + noun.slice(1)}</dt>
           <dd>
-            {lotTitle(ctx.lot)} · {ctx.lot.code}
+            {parcelTitle(ctx.lot, ctx.vertical)}{' '}
+            <span className="note">
+              {parcelTitle(ctx.lot, ctx.vertical).includes(ctx.lot.code) ? '' : `· código ${ctx.lot.code} `}· ID {ctx.lot.id}
+            </span>
           </dd>
           <dt>Área</dt>
           <dd>{formatArea(ctx.lot.areaM2)}</dd>
           <dt>Situação</dt>
-          <dd>{STATUS_LABEL[ctx.lot.status]} (fictícia)</dd>
+          <dd>{ctx.lot.status === 'unknown' ? 'Não informada · estudo sem estoque' : `${STATUS_LABEL[ctx.lot.status]} (fictícia)`}</dd>
         </>
       )}
       {ctx.scenario && (
@@ -231,6 +232,12 @@ function ContextSummary({ ctx }: { ctx: InquiryContext }) {
           <dd>{ctx.scenario.title} · conceitual</dd>
         </>
       )}
+      <dt>Retomar</dt>
+      <dd>
+        <a href={ctx.link} data-testid="inquiry-resume">
+          {ctx.link}
+        </a>
+      </dd>
     </dl>
   );
 }

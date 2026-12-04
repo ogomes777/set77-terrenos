@@ -46,7 +46,16 @@ export const GROUP_ORDER: AmenityGroup[] = ['chegada', 'esportes', 'agua', 'enco
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
+const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** m² até 1 ha; acima, hectares (1 ha = 10.000 m², exato). Alqueire nunca é convertido sem fator documentado. */
 export function formatArea(m2: number | null): string {
+  if (m2 == null) return 'Área não informada';
+  if (m2 >= 10000) return `${nf2.format(m2 / 10000)} ha`;
+  return `${nf0.format(m2)} m²`;
+}
+/** Sempre em m² (fichas e tabelas trazem as duas unidades). */
+export function formatAreaM2(m2: number | null): string {
   return m2 == null ? 'Área não informada' : `${nf0.format(m2)} m²`;
 }
 export function formatMeters(m: number | null): string {
@@ -62,9 +71,17 @@ export function priceLabel(lot: Lot, concept: boolean): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: lot.currency }).format(lot.priceCents / 100);
 }
 
+/** Título do lote de condomínio. Para qualquer vertente use parcelTitle (domain/verticals). */
 export function lotTitle(lot: Lot): string {
   const n = String(lot.number).padStart(2, '0');
   return lot.block ? `Quadra ${lot.block} · Lote ${n}` : `Lote ${lot.code}`;
+}
+
+/** Faixas de área por estudo: derivadas das áreas publicadas (terços), sem números fixos do condomínio. */
+export function areaBandsFor(lots: Lot[]): { id: string; label: string; min: number | null; max: number | null }[] {
+  const areas = lots.filter((l) => l.publication === 'published' && l.areaM2 != null).map((l) => l.areaM2!).sort((a, b) => a - b);
+  if (areas.length < 6) return [{ id: 'all', label: 'Qualquer área', min: null, max: null }];
+  return AREA_BANDS;
 }
 
 export function isSelectable(lot: Lot): boolean {
@@ -96,9 +113,20 @@ export function matchesQuery(lot: Lot, query: string): boolean {
   // "B7" deve encontrar B-07
   const m = /^([A-Z])-?0*(\d+)$/.exec(q);
   if (m && lot.block === m[1] && lot.number === Number(m[2])) return true;
-  // prefixo de quadra: "B" lista toda a quadra
-  if (/^[A-Z]$/.test(q)) return lot.block === q;
-  return code.startsWith(q) || compact.startsWith(qc);
+  // prefixo de quadra: "B" lista toda a quadra (só onde há quadra)
+  if (/^[A-Z]$/.test(q) && lot.block) return lot.block === q;
+  if (code.startsWith(q) || compact.startsWith(qc)) return true;
+  // terrenos sem quadra: busca também pelo nome do terreno (“mirante”, “frente central”)
+  if (lot.label) {
+    const name = lot.label
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/\s+/g, '');
+    const qn = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (qn.length >= 2 && name.includes(qn)) return true;
+  }
+  return false;
 }
 
 export function applyFilters(lots: Lot[], f: LotFilters): Lot[] {

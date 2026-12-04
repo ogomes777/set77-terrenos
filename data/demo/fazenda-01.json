@@ -1,0 +1,1545 @@
+{
+ "schema": "terrenos.land/1",
+ "disclaimer": "Estudo conceitual com geometria e dados fictícios. Não representa terreno, matrícula, estoque, preço, zoneamento ou aprovação real.",
+ "development": {
+  "id": "fz1",
+  "slug": "fazenda-01",
+  "title": "Fazenda 01 — Grandes áreas",
+  "shortTitle": "Fazenda 01",
+  "vertical": "estates",
+  "concept": true,
+  "lotIds": [
+   "fz1-p1",
+   "fz1-p2",
+   "fz1-p3"
+  ],
+  "geometry": {
+   "uri": null,
+   "crs": null,
+   "origin": null,
+   "unit": "m",
+   "frame": "plano local conceitual (x leste, y norte)"
+  },
+  "provenance": {
+   "source": "Dataset demonstrativo TERRENOS (fictício)",
+   "revision": "demo-2026-12-03.2",
+   "verifiedAt": null,
+   "concept": true
+  },
+  "featuredLotId": "fz1-p1"
+ },
+ "land": {
+  "profile": "rolling",
+  "extent": {
+   "x0": -1600,
+   "y0": -1100,
+   "x1": 1300,
+   "y1": 1300
+  },
+  "relief": {
+   "amp": 44,
+   "wave": 780,
+   "vicinalA": -900,
+   "vicinalB": 60,
+   "vicinalW": 500
+  },
+  "roads": [
+   {
+    "id": "vicinal",
+    "kind": "dirt",
+    "width": 8,
+    "points": [
+     [
+      -2400,
+      -840.23
+     ],
+     [
+      -1900,
+      -863.29
+     ],
+     [
+      -1400,
+      -920.1
+     ],
+     [
+      -1000,
+      -954.56
+     ],
+     [
+      -600,
+      -955.92
+     ],
+     [
+      -200,
+      -923.37
+     ],
+     [
+      200,
+      -876.63
+     ],
+     [
+      600,
+      -844.08
+     ],
+     [
+      1000,
+      -845.44
+     ],
+     [
+      1400,
+      -879.9
+     ],
+     [
+      1900,
+      -936.71
+     ],
+     [
+      2400,
+      -959.77
+     ]
+    ]
+   },
+   {
+    "id": "estrada-norte",
+    "kind": "dirt",
+    "width": 6,
+    "points": [
+     [
+      -170,
+      -920.01
+     ],
+     [
+      -190,
+      -500
+     ],
+     [
+      -175,
+      -100
+     ],
+     [
+      -170,
+      300
+     ],
+     [
+      -160,
+      640
+     ],
+     [
+      -150,
+      1300
+     ],
+     [
+      -130,
+      1900
+     ]
+    ]
+   },
+   {
+    "id": "interna-p1",
+    "kind": "internal",
+    "width": 4.5,
+    "points": [
+     [
+      -850,
+      -959.5
+     ],
+     [
+      -880,
+      -700
+     ],
+     [
+      -830,
+      -520
+     ],
+     [
+      -900,
+      -330
+     ],
+     [
+      -840,
+      -200
+     ],
+     [
+      -790,
+      -150
+     ]
+    ]
+   },
+   {
+    "id": "interna-p2",
+    "kind": "internal",
+    "width": 4.5,
+    "points": [
+     [
+      -160,
+      600
+     ],
+     [
+      0,
+      560
+     ],
+     [
+      180,
+      600
+     ],
+     [
+      330,
+      610
+     ],
+     [
+      395,
+      625
+     ]
+    ]
+   },
+   {
+    "id": "interna-p3",
+    "kind": "internal",
+    "width": 4.5,
+    "points": [
+     [
+      520,
+      -848.26
+     ],
+     [
+      560,
+      -760
+     ],
+     [
+      530,
+      -620
+     ],
+     [
+      570,
+      -500
+     ],
+     [
+      565,
+      -445
+     ]
+    ]
+   }
+  ],
+  "water": [
+   {
+    "id": "lago-campo-alto",
+    "kind": "lake",
+    "cx": -600,
+    "cy": -330,
+    "rx": 120,
+    "ry": 64,
+    "rot": 0.4
+   },
+   {
+    "id": "lago-capao",
+    "kind": "pond",
+    "cx": 700,
+    "cy": 380,
+    "rx": 52,
+    "ry": 32,
+    "rot": 0.3
+   }
+  ],
+  "setbackRule": {
+   "front": 20,
+   "side": 20,
+   "back": 20,
+   "source": null,
+   "note": "Afastamentos demonstrativos; reserva legal, APP e uso do solo reais dependem de levantamento e licença."
+  },
+  "landmarks": [
+   {
+    "id": "porteira-p1",
+    "label": "Porteira P1",
+    "x": -850,
+    "y": -959.5
+   },
+   {
+    "id": "porteira-p2",
+    "label": "Porteira P2",
+    "x": -100,
+    "y": 600
+   },
+   {
+    "id": "porteira-p3",
+    "label": "Porteira P3",
+    "x": 520,
+    "y": -848.26
+   }
+  ],
+  "town": null
+ },
+ "lots": [
+  {
+   "id": "fz1-p1",
+   "developmentId": "fz1",
+   "block": null,
+   "code": "P1",
+   "number": 1,
+   "label": "Campo Alto",
+   "areaM2": 1509510,
+   "frontageM": null,
+   "depthM": null,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     -1460,
+     -870
+    ],
+    [
+     -1100,
+     -880
+    ],
+    [
+     -760,
+     -880
+    ],
+    [
+     -270,
+     -862
+    ],
+    [
+     -250,
+     -420
+    ],
+    [
+     -290,
+     40
+    ],
+    [
+     -360,
+     430
+    ],
+    [
+     -820,
+     470
+    ],
+    [
+     -1210,
+     410
+    ],
+    [
+     -1440,
+     120
+    ],
+    [
+     -1480,
+     -380
+    ]
+   ],
+   "centroid": [
+    -857.76,
+    -242.6
+   ],
+   "frontMid": [
+    -850,
+    -959.5
+   ],
+   "frontDir": [
+    0,
+    -1
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-mansao",
+    "sc-casa-sede",
+    "sc-sede-fazenda"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": -760,
+    "y": -120,
+    "facing": [
+     0.60634,
+     -0.7952
+    ],
+    "pad": {
+     "w": 64,
+     "d": 50
+    }
+   }
+  },
+  {
+   "id": "fz1-p2",
+   "developmentId": "fz1",
+   "block": null,
+   "code": "P2",
+   "number": 2,
+   "label": "Capão Grande",
+   "areaM2": 1172800,
+   "frontageM": null,
+   "depthM": null,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     -100,
+     160
+    ],
+    [
+     520,
+     120
+    ],
+    [
+     1080,
+     190
+    ],
+    [
+     1130,
+     620
+    ],
+    [
+     1060,
+     1110
+    ],
+    [
+     520,
+     1160
+    ],
+    [
+     -60,
+     1080
+    ],
+    [
+     -120,
+     640
+    ]
+   ],
+   "centroid": [
+    500.03,
+    632.79
+   ],
+   "frontMid": [
+    -100,
+    600
+   ],
+   "frontDir": [
+    0,
+    -1
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-mansao",
+    "sc-casa-sede",
+    "sc-sede-fazenda"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": 420,
+    "y": 640,
+    "facing": [
+     0.55238,
+     -0.83359
+    ],
+    "pad": {
+     "w": 64,
+     "d": 50
+    }
+   }
+  },
+  {
+   "id": "fz1-p3",
+   "developmentId": "fz1",
+   "block": null,
+   "code": "P3",
+   "number": 3,
+   "label": "Divisa Sul",
+   "areaM2": 844360,
+   "frontageM": null,
+   "depthM": null,
+   "priceCents": null,
+   "currency": "BRL",
+   "status": "unknown",
+   "statusNote": "Situação não informada: estudo conceitual sem estoque.",
+   "version": 1,
+   "updatedAt": "2026-12-03T12:00:00.000Z",
+   "publication": "published",
+   "boundary": [
+    [
+     20,
+     -846
+    ],
+    [
+     560,
+     -880
+    ],
+    [
+     1060,
+     -850
+    ],
+    [
+     1080,
+     -420
+    ],
+    [
+     1010,
+     -60
+    ],
+    [
+     520,
+     -40
+    ],
+    [
+     40,
+     -90
+    ],
+    [
+     -10,
+     -480
+    ]
+   ],
+   "centroid": [
+    538.42,
+    -465.1
+   ],
+   "frontMid": [
+    520,
+    -848.26
+   ],
+   "frontDir": [
+    0,
+    -1
+   ],
+   "geometryId": null,
+   "scenarioIds": [
+    "sc-mansao",
+    "sc-casa-sede",
+    "sc-sede-fazenda"
+   ],
+   "buildingId": null,
+   "provenance": {
+    "source": "Dataset demonstrativo TERRENOS (fictício)",
+    "revision": "demo-2026-12-03.2",
+    "verifiedAt": null,
+    "concept": true
+   },
+   "implant": {
+    "x": 560,
+    "y": -420,
+    "facing": [
+     -0.30113,
+     -0.95358
+    ],
+    "pad": {
+     "w": 64,
+     "d": 50
+    }
+   }
+  }
+ ],
+ "buildings": [],
+ "scenarios": [
+  {
+   "id": "sc-mansao",
+   "title": "Mansão contemporânea",
+   "summary": "Dois pavimentos, lajes em balanço, piscina e grandes panos de vidro voltados para a paisagem.",
+   "floors": 2,
+   "modelUri": null,
+   "footprintM2": null,
+   "builtAreaM2": 820,
+   "conceptual": true,
+   "compatibleLotIds": [
+    "fz1-p1",
+    "fz1-p2",
+    "fz1-p3"
+   ],
+   "restrictionsSource": null,
+   "typology": "mansao"
+  },
+  {
+   "id": "sc-casa-sede",
+   "title": "Casa de fazenda",
+   "summary": "Térrea em L com varanda contínua e telhado cerâmico no ponto alto da propriedade.",
+   "floors": 1,
+   "modelUri": null,
+   "footprintM2": null,
+   "builtAreaM2": 460,
+   "conceptual": true,
+   "compatibleLotIds": [
+    "fz1-p1",
+    "fz1-p2",
+    "fz1-p3"
+   ],
+   "restrictionsSource": null,
+   "typology": "casa-sede"
+  },
+  {
+   "id": "sc-sede-fazenda",
+   "title": "Sede organizada como fazenda",
+   "summary": "Casa-sede, galpão de máquinas, curral e pomar em torno de um pátio — organização ilustrativa.",
+   "floors": 1,
+   "modelUri": null,
+   "footprintM2": null,
+   "builtAreaM2": 980,
+   "conceptual": true,
+   "compatibleLotIds": [
+    "fz1-p1",
+    "fz1-p2",
+    "fz1-p3"
+   ],
+   "restrictionsSource": null,
+   "typology": "sede-fazenda"
+  }
+ ],
+ "sectors": [
+  {
+   "id": "fz1-p1-pasto-0",
+   "lotId": "fz1-p1",
+   "use": "pasto",
+   "label": "Pasto",
+   "ring": [
+    [
+     -1420,
+     -840
+    ],
+    [
+     -300,
+     -830
+    ],
+    [
+     -290,
+     -480
+    ],
+    [
+     -640,
+     -470
+    ],
+    [
+     -1000,
+     -420
+    ],
+    [
+     -1400,
+     -380
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p1-mata-1",
+   "lotId": "fz1-p1",
+   "use": "mata",
+   "label": "Mata",
+   "ring": [
+    [
+     -1430,
+     100
+    ],
+    [
+     -1380,
+     -260
+    ],
+    [
+     -1100,
+     -240
+    ],
+    [
+     -1000,
+     60
+    ],
+    [
+     -1180,
+     380
+    ],
+    [
+     -1400,
+     300
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p1-lago-2",
+   "lotId": "fz1-p1",
+   "use": "lago",
+   "label": "Lago (cenário)",
+   "ring": [
+    [
+     -471.05,
+     -275.48
+    ],
+    [
+     -481.39,
+     -260.04
+    ],
+    [
+     -497.68,
+     -248.11
+    ],
+    [
+     -519.09,
+     -240.29
+    ],
+    [
+     -544.57,
+     -236.96
+    ],
+    [
+     -572.82,
+     -238.3
+    ],
+    [
+     -602.44,
+     -244.24
+    ],
+    [
+     -631.93,
+     -254.47
+    ],
+    [
+     -659.83,
+     -268.5
+    ],
+    [
+     -684.72,
+     -285.61
+    ],
+    [
+     -705.36,
+     -304.94
+    ],
+    [
+     -720.73,
+     -325.53
+    ],
+    [
+     -730.03,
+     -346.35
+    ],
+    [
+     -732.82,
+     -366.35
+    ],
+    [
+     -728.95,
+     -384.52
+    ],
+    [
+     -718.61,
+     -399.96
+    ],
+    [
+     -702.32,
+     -411.89
+    ],
+    [
+     -680.91,
+     -419.71
+    ],
+    [
+     -655.43,
+     -423.04
+    ],
+    [
+     -627.18,
+     -421.7
+    ],
+    [
+     -597.56,
+     -415.76
+    ],
+    [
+     -568.07,
+     -405.53
+    ],
+    [
+     -540.17,
+     -391.5
+    ],
+    [
+     -515.28,
+     -374.39
+    ],
+    [
+     -494.64,
+     -355.06
+    ],
+    [
+     -479.27,
+     -334.47
+    ],
+    [
+     -469.97,
+     -313.65
+    ],
+    [
+     -467.18,
+     -293.65
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p1-sede-3",
+   "lotId": "fz1-p1",
+   "use": "sede",
+   "label": "Sede",
+   "ring": [
+    [
+     -642.39,
+     -96.16
+    ],
+    [
+     -649.76,
+     -74.95
+    ],
+    [
+     -662.66,
+     -56
+    ],
+    [
+     -680.44,
+     -40.25
+    ],
+    [
+     -702.21,
+     -28.51
+    ],
+    [
+     -726.87,
+     -21.36
+    ],
+    [
+     -753.2,
+     -19.15
+    ],
+    [
+     -779.87,
+     -21.99
+    ],
+    [
+     -805.54,
+     -29.76
+    ],
+    [
+     -828.93,
+     -42.04
+    ],
+    [
+     -848.86,
+     -58.24
+    ],
+    [
+     -864.34,
+     -77.53
+    ],
+    [
+     -874.58,
+     -98.96
+    ],
+    [
+     -879.08,
+     -121.43
+    ],
+    [
+     -877.61,
+     -143.84
+    ],
+    [
+     -870.24,
+     -165.05
+    ],
+    [
+     -857.34,
+     -184
+    ],
+    [
+     -839.56,
+     -199.75
+    ],
+    [
+     -817.79,
+     -211.49
+    ],
+    [
+     -793.13,
+     -218.64
+    ],
+    [
+     -766.8,
+     -220.85
+    ],
+    [
+     -740.13,
+     -218.01
+    ],
+    [
+     -714.46,
+     -210.24
+    ],
+    [
+     -691.07,
+     -197.96
+    ],
+    [
+     -671.14,
+     -181.76
+    ],
+    [
+     -655.66,
+     -162.47
+    ],
+    [
+     -645.42,
+     -141.04
+    ],
+    [
+     -640.92,
+     -118.57
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p1-pomar-4",
+   "lotId": "fz1-p1",
+   "use": "pomar",
+   "label": "Pomar",
+   "ring": [
+    [
+     -645,
+     15
+    ],
+    [
+     -475,
+     15
+    ],
+    [
+     -475,
+     125
+    ],
+    [
+     -645,
+     125
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p1-apoio-5",
+   "lotId": "fz1-p1",
+   "use": "apoio",
+   "label": "Apoio",
+   "ring": [
+    [
+     -1070,
+     -705
+    ],
+    [
+     -930,
+     -705
+    ],
+    [
+     -930,
+     -615
+    ],
+    [
+     -1070,
+     -615
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p1-pasto-6",
+   "lotId": "fz1-p1",
+   "use": "pasto",
+   "label": "Pasto",
+   "ring": [
+    [
+     -950,
+     160
+    ],
+    [
+     -400,
+     150
+    ],
+    [
+     -380,
+     420
+    ],
+    [
+     -820,
+     450
+    ],
+    [
+     -1040,
+     380
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p2-pasto-7",
+   "lotId": "fz1-p2",
+   "use": "pasto",
+   "label": "Pasto",
+   "ring": [
+    [
+     -80,
+     190
+    ],
+    [
+     1040,
+     220
+    ],
+    [
+     1080,
+     560
+    ],
+    [
+     700,
+     520
+    ],
+    [
+     200,
+     460
+    ],
+    [
+     -90,
+     520
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p2-mata-8",
+   "lotId": "fz1-p2",
+   "use": "mata",
+   "label": "Mata",
+   "ring": [
+    [
+     760,
+     760
+    ],
+    [
+     1090,
+     700
+    ],
+    [
+     1040,
+     1090
+    ],
+    [
+     640,
+     1120
+    ],
+    [
+     700,
+     900
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p2-sede-9",
+   "lotId": "fz1-p2",
+   "use": "sede",
+   "label": "Sede",
+   "ring": [
+    [
+     539.4,
+     651.98
+    ],
+    [
+     534.19,
+     673.82
+    ],
+    [
+     523.24,
+     693.97
+    ],
+    [
+     507.13,
+     711.4
+    ],
+    [
+     486.64,
+     725.26
+    ],
+    [
+     462.81,
+     734.84
+    ],
+    [
+     436.84,
+     739.67
+    ],
+    [
+     410.02,
+     739.5
+    ],
+    [
+     383.7,
+     734.34
+    ],
+    [
+     359.2,
+     724.45
+    ],
+    [
+     337.75,
+     710.32
+    ],
+    [
+     320.42,
+     692.67
+    ],
+    [
+     308.09,
+     672.38
+    ],
+    [
+     301.37,
+     650.46
+    ],
+    [
+     300.6,
+     628.02
+    ],
+    [
+     305.81,
+     606.18
+    ],
+    [
+     316.76,
+     586.03
+    ],
+    [
+     332.87,
+     568.6
+    ],
+    [
+     353.36,
+     554.74
+    ],
+    [
+     377.19,
+     545.16
+    ],
+    [
+     403.16,
+     540.33
+    ],
+    [
+     429.98,
+     540.5
+    ],
+    [
+     456.3,
+     545.66
+    ],
+    [
+     480.8,
+     555.55
+    ],
+    [
+     502.25,
+     569.68
+    ],
+    [
+     519.58,
+     587.33
+    ],
+    [
+     531.91,
+     607.62
+    ],
+    [
+     538.63,
+     629.54
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p2-lago-10",
+   "lotId": "fz1-p2",
+   "use": "lago",
+   "label": "Lago (cenário)",
+   "ring": [
+    [
+     763.05,
+     399.5
+    ],
+    [
+     758.58,
+     408.37
+    ],
+    [
+     751.17,
+     415.81
+    ],
+    [
+     741.19,
+     421.46
+    ],
+    [
+     729.15,
+     425.02
+    ],
+    [
+     715.64,
+     426.33
+    ],
+    [
+     701.35,
+     425.32
+    ],
+    [
+     687,
+     422.03
+    ],
+    [
+     673.29,
+     416.64
+    ],
+    [
+     660.93,
+     409.41
+    ],
+    [
+     650.52,
+     400.7
+    ],
+    [
+     642.6,
+     390.96
+    ],
+    [
+     637.55,
+     380.67
+    ],
+    [
+     635.64,
+     370.34
+    ],
+    [
+     636.95,
+     360.5
+    ],
+    [
+     641.42,
+     351.63
+    ],
+    [
+     648.83,
+     344.19
+    ],
+    [
+     658.81,
+     338.54
+    ],
+    [
+     670.85,
+     334.98
+    ],
+    [
+     684.36,
+     333.67
+    ],
+    [
+     698.65,
+     334.68
+    ],
+    [
+     713,
+     337.97
+    ],
+    [
+     726.71,
+     343.36
+    ],
+    [
+     739.07,
+     350.59
+    ],
+    [
+     749.48,
+     359.3
+    ],
+    [
+     757.4,
+     369.04
+    ],
+    [
+     762.45,
+     379.33
+    ],
+    [
+     764.36,
+     389.66
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p2-apoio-11",
+   "lotId": "fz1-p2",
+   "use": "apoio",
+   "label": "Apoio",
+   "ring": [
+    [
+     60,
+     775
+    ],
+    [
+     200,
+     775
+    ],
+    [
+     200,
+     865
+    ],
+    [
+     60,
+     865
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p2-pasto-12",
+   "lotId": "fz1-p2",
+   "use": "pasto",
+   "label": "Pasto",
+   "ring": [
+    [
+     -50,
+     880
+    ],
+    [
+     520,
+     860
+    ],
+    [
+     600,
+     1130
+    ],
+    [
+     -40,
+     1060
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p3-pasto-13",
+   "lotId": "fz1-p3",
+   "use": "pasto",
+   "label": "Pasto",
+   "ring": [
+    [
+     60,
+     -820
+    ],
+    [
+     1030,
+     -820
+    ],
+    [
+     1040,
+     -500
+    ],
+    [
+     700,
+     -540
+    ],
+    [
+     300,
+     -560
+    ],
+    [
+     30,
+     -500
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p3-mata-14",
+   "lotId": "fz1-p3",
+   "use": "mata",
+   "label": "Mata",
+   "ring": [
+    [
+     40,
+     -120
+    ],
+    [
+     520,
+     -70
+    ],
+    [
+     990,
+     -90
+    ],
+    [
+     1020,
+     -260
+    ],
+    [
+     600,
+     -250
+    ],
+    [
+     60,
+     -300
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p3-sede-15",
+   "lotId": "fz1-p3",
+   "use": "sede",
+   "label": "Sede",
+   "ring": [
+    [
+     680,
+     -420
+    ],
+    [
+     676.99,
+     -398.86
+    ],
+    [
+     668.12,
+     -378.78
+    ],
+    [
+     653.82,
+     -360.77
+    ],
+    [
+     634.82,
+     -345.73
+    ],
+    [
+     612.07,
+     -334.41
+    ],
+    [
+     586.7,
+     -327.38
+    ],
+    [
+     560,
+     -325
+    ],
+    [
+     533.3,
+     -327.38
+    ],
+    [
+     507.93,
+     -334.41
+    ],
+    [
+     485.18,
+     -345.73
+    ],
+    [
+     466.18,
+     -360.77
+    ],
+    [
+     451.88,
+     -378.78
+    ],
+    [
+     443.01,
+     -398.86
+    ],
+    [
+     440,
+     -420
+    ],
+    [
+     443.01,
+     -441.14
+    ],
+    [
+     451.88,
+     -461.22
+    ],
+    [
+     466.18,
+     -479.23
+    ],
+    [
+     485.18,
+     -494.27
+    ],
+    [
+     507.93,
+     -505.59
+    ],
+    [
+     533.3,
+     -512.62
+    ],
+    [
+     560,
+     -515
+    ],
+    [
+     586.7,
+     -512.62
+    ],
+    [
+     612.07,
+     -505.59
+    ],
+    [
+     634.82,
+     -494.27
+    ],
+    [
+     653.82,
+     -479.23
+    ],
+    [
+     668.12,
+     -461.22
+    ],
+    [
+     676.99,
+     -441.14
+    ]
+   ]
+  },
+  {
+   "id": "fz1-p3-apoio-16",
+   "lotId": "fz1-p3",
+   "use": "apoio",
+   "label": "Apoio",
+   "ring": [
+    [
+     750,
+     -425
+    ],
+    [
+     890,
+     -425
+    ],
+    [
+     890,
+     -335
+    ],
+    [
+     750,
+     -335
+    ]
+   ]
+  }
+ ]
+}

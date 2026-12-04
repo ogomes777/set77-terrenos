@@ -65,8 +65,8 @@ export function buildKeys(plan: Masterplan, lot: Lot, house: HouseBuild | null, 
         key.fov = Math.min(56, key.fov + 16);
       } else key.fov = Math.min(68, key.fov + 14);
       key.shiftX = 0;
-      // no retrato o texto de 'escolher' (busca, filtros, destaque) é alto: o lote desce para não ficar sob o cartão
-      key.shiftY = key.scene === 'enter' ? 0.04 : key.scene === 'choose' ? 0.28 : 0.1;
+      // no retrato o texto de 'escolher' (busca, filtros, destaque) e de 'imaginar' (cenários) é alto: o lote desce para não ficar sob o cartão
+      key.shiftY = key.scene === 'enter' ? 0.04 : key.scene === 'choose' ? 0.28 : key.scene === 'imagine' ? 0.22 : 0.1;
     }
   }
   return keys;
