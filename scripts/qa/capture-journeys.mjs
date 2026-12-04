@@ -179,10 +179,12 @@ for (const v of V) {
       m.transitions = [];
       for (const t of list) {
         // o corte pode passar do fim da cena (no condomínio vai até 0,915; “entrar” acaba em 0,9):
-        // o fim registrado do corte é o último quadro ainda dentro da cena em que ele começa
+        // o fim registrado do corte é o último quadro ainda dentro da cena em que ele começa.
+        // A cobertura volta a fechar no último 0,01 da faixa (runtime: smoothstep(fim − 0,01, fim)),
+        // então o fim registrado fica antes disso, com o corte inteiro aberto.
         const host = J.scenes.find((s) => s.range[0] <= t.range[0] && t.range[0] < s.range[1]);
         const a = t.range[0];
-        const b = t.clamp ? Math.min(t.range[1], host.range[1] - 0.004) : t.range[1];
+        const b = t.clamp ? Math.min(t.range[1] - 0.012, host.range[1] - 0.004) : t.range[1];
         const points = [['1-inicio', a + 0.002], ['2-meio', (a + b) / 2], ['3-fim', b - 0.002]];
         for (const [k, p] of points) {
           await go(page, p, 1400);
