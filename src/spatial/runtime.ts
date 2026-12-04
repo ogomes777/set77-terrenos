@@ -641,7 +641,7 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
       const wide = W >= 900 && W / H >= 1;
       // a etiqueta é desenhada acima do ponto (~50 px): a margem conta a altura dela
       const portraitTop = Math.max(H * 0.62, copyBottom + 60);
-      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > W * 0.46 && sx < W * 0.86 : sy > portraitTop && sy < flagTop - 8 && sx < W - 150);
+      const clearOfCopy = s.journey !== 'cinematic' || (wide ? sx > W * 0.46 && sx < W * 0.86 : sy > portraitTop && sy < flagTop - 8 && sx > 70 && sx < W - 150);
       const vis = showPois && clearOfCopy && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
       if (el.dataset.visible !== String(vis)) el.dataset.visible = String(vis);
       if (vis) el.style.transform = `translate3d(${((v.x + 1) / 2) * W}px, ${((1 - v.y) / 2) * H}px, 0)`;

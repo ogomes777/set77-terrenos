@@ -386,6 +386,8 @@ for (const v of V) {
     } catch (e) {
       fail(`${v.id}/video`, e);
     }
+  // grava a cada vertente: uma interrupção não perde o que já foi medido
+  await writeFile(path.join(ROOT, 'metrics.json'), JSON.stringify({ ...metrics, console: consoleLog, errors, inProgress: true }, null, 2));
 }
 await rm(path.join(ROOT, '_video_tmp'), { recursive: true, force: true });
 
