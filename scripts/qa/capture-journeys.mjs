@@ -173,7 +173,11 @@ for (const v of V) {
       const list = [v.extra, { name: 'implantacao', range: J.construction }, { name: 'corte-para-o-interior', range: J.cutaway }];
       m.transitions = [];
       for (const t of list) {
-        const [a, b] = t.range;
+        // a faixa pode passar do fim da cena (corte do condomínio vai até 0,915; “entrar” acaba em 0,9):
+        // o fim registrado é o último quadro ainda dentro da cena em que a transição começa
+        const host = J.scenes.find((s) => s.range[0] <= t.range[0] && t.range[0] < s.range[1]);
+        const a = t.range[0];
+        const b = Math.min(t.range[1], host.range[1] - 0.004);
         const points = [['1-inicio', a + 0.002], ['2-meio', (a + b) / 2], ['3-fim', b - 0.002]];
         for (const [k, p] of points) {
           await go(page, p, 1400);
@@ -182,7 +186,7 @@ for (const v of V) {
         // reverso: volta ao início da mesma transição e confere que a pose retorna (mesma faixa, mesma câmera)
         await go(page, a + 0.002, 1400);
         await jpg(page, dir, `transicao-${t.name}-4-reverso-inicio`);
-        m.transitions.push({ name: t.name, range: t.range });
+        m.transitions.push({ name: t.name, range: t.range, captured: [+(a + 0.002).toFixed(3), +((a + b) / 2).toFixed(3), +(b - 0.002).toFixed(3)] });
       }
       await ctx.close();
     } catch (e) {
@@ -283,7 +287,8 @@ for (const v of V) {
         await page.waitForSelector('.stage[data-spatial="unsupported"]');
         await page.waitForTimeout(900);
         await jpg(page, dir, `sem-webgl-${name}-1-abertura`);
-        const map = page.locator(`section[data-scene="${J.chooseScene}"]`).getByTestId('map2d');
+        // no condomínio o mapa 2D fica no masterplan; nos terrenos livres, na cena de escolha
+        const map = page.locator(`section[data-scene="${v.id === 'condominium' ? 'masterplan' : J.chooseScene}"]`).getByTestId('map2d');
         await map.scrollIntoViewIfNeeded();
         await page.waitForTimeout(600);
         await jpg(page, dir, `sem-webgl-${name}-2-mapa`);
