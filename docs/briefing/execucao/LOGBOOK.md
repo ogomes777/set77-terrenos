@@ -11,7 +11,7 @@
 - Pendências / próximo passo:
 
 ## Estado atual
-Pacote e visualizador local entregues. Landing final, 3D autoral, disponibilidade, painel, API e integrações: não implementados neste pacote. (Atualização: a base local 0.1.0 foi implementada — ver a entrada de 03/12/2026 abaixo.) Áudio integral e todos os frames individuais: não auditados; originais preservados para revisão. Nome público e dados reais: pendentes.
+Pacote e visualizador local entregues. Landing final, 3D autoral, disponibilidade, painel, API e integrações: não implementados neste pacote. (Atualização: a base local 0.1.0 foi implementada — ver a entrada de 03/12/2026 abaixo. A v0.2.0, com as quatro vertentes navegáveis e evidências por vertente em `qa/evidence/v0.2.0/`, está nas etapas 1–7 da devolutiva; não é aceite final.) Áudio integral e todos os frames individuais: não auditados; originais preservados para revisão. Nome público e dados reais: pendentes.
 
 ---
 
@@ -181,3 +181,50 @@ Receber (1) e (2): sem geometria e regras reais, qualquer refinamento visual con
   - As árvores continuam low-poly.
   - A borda das matas setoriais ainda fica reta no limite da propriedade.
 - **Próximo:** verificação completa (etapa 6) e evidências por vertente.
+
+### Etapa 6 — verificação funcional, visual e de desempenho (04/12/2026)
+- **Requisito:** devolutiva, itens “Verificação” e “Evidências”; `qa/ACEITE.md` (critérios por vertente acrescentados nesta etapa).
+- **Como foi feita:** suíte E2E completa, uma passada de revisão (desktop, transições e estados de natureza, industrial e grandes áreas, em `qa/tmp/`, fora do git) e a captura final das quatro vertentes no build final, com `scripts/qa/capture-journeys.mjs`. Cada imagem foi aberta em folhas de contato e as decisivas em tamanho real.
+- **Problemas encontrados e corrigidos nesta etapa:**
+  1. **Clique no mapa 2D perdido sem WebGL (condomínio, intermitente sob carga):** no modo plano, o `focusin` do link rolava a página até a posição da cena no layout fixo entre o mousedown e o click. O salto foi desligado no modo plano.
+  2. **Texto além do selo no celular baixo (390×664):** perímetro industrial, limites das grandes áreas e implantação industrial. “Explorar livremente” e “Mapa 2D” passaram a dividir a mesma linha; o texto de apoio da implantação sai em telas baixas.
+  3. **Construção escondida sob os cartões no celular:** nas três vertentes de terreno, e em parte no condomínio, a casa, o galpão ou a sede ficavam atrás da lista de cenários. No celular, os cenários viraram fichas só com o nome, e a câmera da implantação e do “imaginar” desce a construção para a faixa livre.
+  4. **Etiquetas 3D sobre o texto no celular:** a faixa livre agora começa abaixo do texto real da cena ativa, medido no DOM, e termina no selo. Antes era 62% da altura.
+  5. **Botão de contorno ilegível sobre mata escura:** ganhou fundo de papel sobre a cena.
+  6. **Interior ilegível no meio da cena (natureza e grandes áreas):** o meio da cena caía na interpolação entre a fachada ou a varanda e a planta, e o quadro mostrava o piso de perto. Agora há uma pausa na planta com a cobertura já aberta, e a planta do chalé ficou mais aberta.
+  7. **Nome no chão cortado:** “A2 · Frente Centra”. O corpo do texto agora se ajusta à largura.
+  8. **Etiqueta 3D sobre o texto em notebook (1280×720, vídeo):** a coluna do texto começava a liberar etiquetas em 46% da largura, fixo. Em 1280 px a caixa do texto vai até 591 px (46% = 589), e a lista de lazer vai até 651 px (678 px em 1440). A margem agora parte da borda direita real do texto da cena ativa, medida no DOM, e conta o que a etiqueta ocupa à esquerda do ponto: a bolinha de 34 px nos equipamentos e meia etiqueta nos terrenos.
+  9. **Texto além da tela em notebook:** a E2E de desktop só cobria 1440×900. Medido nas 4 vertentes, em 1280×720, 1366×768 e 1280×650 (o tamanho de janela de um notebook 1366×768 com a barra do navegador), o texto passava do selo em até 200 px. Os cenários, “Explorar livremente” e “Mapa 2D” ficavam fora de alcance: na imaginação do condomínio, no perímetro e na implantação industrial, nos terrenos e na implantação da natureza, e no território, nos limites e na implantação das grandes áreas. O texto passou a apertar em degraus por altura (≤ 860, ≤ 680 e ≤ 620 px):
+     - menos respiro no topo;
+     - título proporcional à altura;
+     - margens menores;
+     - cenário numa linha só, com nome e medida;
+     - abaixo de 620 px, sai o texto de apoio das cenas com controles.
+
+     Entrou na E2E uma verificação em 1280×650 e 1366×768 para as quatro vertentes.
+  10. **Sombra da casa pronta ao voltar pela implantação (natureza, industrial e grandes áreas):** visto em `transicao-implantacao-4-reverso-inicio`. O mapa de sombras só era refeito 220 ms depois que a construção parava de mudar. Ao voltar, a casa se desfazia, mas a sombra dela inteira continuava no chão; num teste, ainda estava lá 1,1 s depois e tinha sumido aos 3 s. Agora o mapa é refeito uma vez no começo de cada mudança de construção ou corte. Repetido o teste, a sombra não está lá em 1,1 s.
+  11. **“lotes” na URL das vertentes de terreno:** o texto da ficha estática já não falava em lote, mas a URL ainda era `/empreendimentos/<estudo>/lotes/<id>` para uma área industrial ou uma propriedade. O segmento passou a ser o da vertente: `lotes` só no condomínio; `terrenos`, `areas` e `propriedades` nas outras. A âncora da lista segue o mesmo segmento. O caminho com `lotes` responde 404 fora do condomínio, e a E2E confere isso nas três vertentes.
+  12. **Concordância no resumo do interesse:** “Tenho interesse no Fazenda 01” e “no Serra 01”. O título do mapa da ficha estática e a lista do estudo tinham o mesmo erro. O estudo demonstrativo passou a declarar o gênero do nome (`feminine`), e os textos concordam com ele; o teste unitário confere “na Fazenda 01”, “na Serra 01” e “no Polo 01”.
+  13. **Testes de encaixe do texto medindo a cena errada:** na suíte completa, 6 testes de notebook falharam esperando a cena ativa (“enter”, “porch”, “circulation”, “surroundings”). O helper rolava até 45% da seção no DOM, mas a seção tem altura faixa × vh e o progresso do app divide por (altura − janela). Nas cenas finais, o ponto caía na cena seguinte, e o acerto dependia da altura da janela: no celular, os testes passavam por acaso. O helper `scrollToSceneMid` usa o mesmo cálculo do app, e os testes do celular passaram a usá-lo. Com a medida certa, o texto cabe em todas as cenas nos três tamanhos baixos. Na mesma rodada, o explorar da natureza não terminou em 15 s: a transição de 1,25 s precisa de pelo menos 21 quadros (dt limitado a 0,06 s), e em SwiftShader cada quadro da natureza leva até ~1 s. A espera passou a 45 s.
+  14. **Problemas do próprio script de captura:**
+     - o mapa 2D do condomínio fica no masterplan;
+     - o corte do condomínio passa do fim da cena;
+     - o tour era capturado no meio do arco da câmera, porque em SwiftShader a transição de 1,15 s leva vários segundos reais. `info().moving` foi exposto e a captura espera a câmera assentar;
+     - o vídeo incluía a montagem do 3D;
+     - a folha de quadros cobria só o começo do vídeo;
+     - o quadro “fim” do corte caía no último 0,01 da faixa, quando a cobertura já volta a fechar. Na natureza, no industrial e nas grandes áreas, aparecia o telhado quase fechado. O fim registrado agora fica antes do fechamento, e as transições dessas três foram recapturadas.
+- **Revisão de uma nota da etapa 5:** o céu ocupa cerca de 25% do pôster vertical das grandes áreas, não 40%, e é ali que fica o texto no celular. O pôster ficou como está.
+- **Resultados:** ver `qa/evidence/v0.2.0/RELATORIO.md`. Os números vêm de `metrics.json` e os comandos estão listados com o resultado real.
+
+
+### Etapa 7 — v0.2.0 com evidências por vertente (04/12/2026)
+- **Requisito:** devolutiva, itens “Evidências” e “Relatório”.
+- **Código medido:** `5453170` (build de produção com 203 páginas estáticas). Os testes E2E foram corrigidos em `9e81b50`, sem mudar `src`. As evidências e o relatório entram no commit seguinte, sem mudar código.
+- **Evidências:** `qa/evidence/v0.2.0/`. Há uma pasta por vertente (`1-condominio`, `2-natureza`, `3-industrial`, `4-grandes-areas`), com capturas desktop e celular, transições com início, meio, fim e reverso, estados, sem WebGL, vídeo de ida e volta com folha de quadros, e `metrics.json`. Foram gerados por `npm run qa:journeys`: uma rodada completa no build de `a763b5b` e recapturas parciais no build de `5453170`, registradas em `metrics.json` (`partialRecapture`). As recapturas foram as transições da natureza, do industrial e das grandes áreas (fim do corte), os estados da natureza e das grandes áreas (concordância no resumo do interesse) e o JS inicial. Entre os dois builds só mudaram o ponto de captura e a concordância, sem efeito em câmera, cena, layout ou desempenho.
+- **Testes nesse build:**
+  - `npm run typecheck`: sem erros. `npm test`: 34/34 em 6 arquivos. `npm run build`: 203 páginas estáticas.
+  - `npm run test:e2e`: 61/61 (15,3 min) em `9e81b50`. A primeira rodada completa, em `5453170`, deu 54/61; as 7 falhas eram dos testes (problema 13 da etapa 6), não do app. Corrigido o helper e a espera, as 16 afetadas passaram, e depois a suíte inteira.
+- **Relatório:** `qa/evidence/v0.2.0/RELATORIO.md`, com seis partes: funcionalidade, qualidade visual, comparação, limites do ambiente, dependências de dados reais e pendências.
+- **Sem deploy:** não houve pedido. A publicação continua a cargo do usuário.
+- **Diferença visual que permanece:** ver a seção 3 do relatório. A lógica de percurso está próxima das referências. O acabamento está longe: luz única, vegetação low-poly, arquitetura sem esquadrias reais, nenhuma fotografia. Ficaram de fora isolar o terreno (V13), a medida que conta (V02) e a pausa em cartão na natureza (V16).
+- **Próximo passo material:** dados reais por vertente (polígono e topografia, masterplan e regras, plantas, estoque e canal comercial) e aprovação da direção visual. Sem dependência externa, pode avançar a luz dirigida ao longo do percurso, o isolamento do terreno, a vegetação e as esquadrias.

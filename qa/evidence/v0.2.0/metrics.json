@@ -1,0 +1,988 @@
+{
+  "version": "../tmp/v0.2.0",
+  "capturedAt": "2026-12-04T08:26:17.145Z",
+  "conditions": {
+    "renderer": "Chromium headless + SwiftShader (WebGL por software, sem GPU)",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz × 4 vCPU",
+    "memoryGB": 15.7,
+    "platform": "linux 6.18.44-fc-v1252",
+    "base": "http://localhost:3077",
+    "sceneQuality": "?q=balanced (perfil fixo) nas capturas e no vídeo; 'cycles' roda sem ?q (adaptativo)",
+    "note": "Tempos de quadro e de montagem medem renderização por software e NÃO representam GPU real. Servem para comparar versões nas mesmas condições."
+  },
+  "verticals": {
+    "condominium": {
+      "desktop": {
+        "spatial": "ready",
+        "readyMs": 5963,
+        "perScene": [
+          {
+            "scene": "territory",
+            "calls": 80,
+            "triangles": 307928
+          },
+          {
+            "scene": "arrival",
+            "calls": 62,
+            "triangles": 306366
+          },
+          {
+            "scene": "daily-life",
+            "calls": 63,
+            "triangles": 306368
+          },
+          {
+            "scene": "masterplan",
+            "calls": 80,
+            "triangles": 307928
+          },
+          {
+            "scene": "choose",
+            "calls": 57,
+            "triangles": 306696
+          },
+          {
+            "scene": "imagine",
+            "calls": 35,
+            "triangles": 304956
+          },
+          {
+            "scene": "enter",
+            "calls": 33,
+            "triangles": 304944
+          },
+          {
+            "scene": "conversation",
+            "calls": 66,
+            "triangles": 307812
+          }
+        ],
+        "maxCalls": 80,
+        "maxTriangles": 307928,
+        "dpr": 1,
+        "quality": "balanced",
+        "trees": {
+          "near": 885,
+          "far": 1035
+        },
+        "geometries": 94,
+        "textures": 10,
+        "programs": 16,
+        "frameMsP50": 566.6,
+        "frameMsP95": 700
+      },
+      "mobile": {
+        "spatial": "ready",
+        "readyMs": 3555,
+        "perScene": [
+          {
+            "scene": "territory",
+            "calls": 80,
+            "triangles": 307928
+          },
+          {
+            "scene": "arrival",
+            "calls": 41,
+            "triangles": 305198
+          },
+          {
+            "scene": "daily-life",
+            "calls": 41,
+            "triangles": 305526
+          },
+          {
+            "scene": "masterplan",
+            "calls": 79,
+            "triangles": 307856
+          },
+          {
+            "scene": "choose",
+            "calls": 47,
+            "triangles": 305604
+          },
+          {
+            "scene": "imagine",
+            "calls": 35,
+            "triangles": 304956
+          },
+          {
+            "scene": "enter",
+            "calls": 34,
+            "triangles": 304956
+          },
+          {
+            "scene": "conversation",
+            "calls": 91,
+            "triangles": 309028
+          }
+        ],
+        "maxCalls": 91,
+        "maxTriangles": 309028,
+        "dpr": 1.5,
+        "quality": "balanced",
+        "trees": {
+          "near": 885,
+          "far": 1035
+        },
+        "geometries": 94,
+        "textures": 10,
+        "programs": 16,
+        "frameMsP50": 316.7,
+        "frameMsP95": 450
+      },
+      "transitions": [
+        {
+          "name": "masterplan-revela-lotes",
+          "range": [
+            0.405,
+            0.5
+          ],
+          "captured": [
+            0.407,
+            0.453,
+            0.498
+          ]
+        },
+        {
+          "name": "implantacao",
+          "range": [
+            0.665,
+            0.76
+          ],
+          "captured": [
+            0.667,
+            0.713,
+            0.758
+          ]
+        },
+        {
+          "name": "corte-para-o-interior",
+          "range": [
+            0.8,
+            0.915
+          ],
+          "captured": [
+            0.802,
+            0.848,
+            0.894
+          ]
+        }
+      ],
+      "states": {
+        "selection": {
+          "requested": "e01-d02",
+          "sheet": "e01-d02",
+          "focusLot": "e01-d02"
+        },
+        "scenarioSwitch": {
+          "from": "sc-terrea",
+          "to": "sc-dois-pavimentos",
+          "url": "/?qa=&q=balanced&cenario=sc-dois-pavimentos"
+        },
+        "exploreReturnScrollDeltaPx": 0,
+        "inquiry": {
+          "status": "MODO DEMONSTRAÇÃO",
+          "summary": "Tenho interesse no Estudo 01 — Condomínio, Quadra D · Lote 02 (código D-02, ID e01-d02, 655 m²), visto em /?lote=e01-d02&cenario=sc-terrea. Vertente: Condomínio. Gostaria de conhecer as condições e agendar uma apresentação. Cenário explorado: Casa térrea, visualização conceitual. (Estudo conceitual com dados fictícios.)"
+        }
+      },
+      "fallback": {
+        "desktop": {
+          "sheet": "e01-d02",
+          "overflowX": 0
+        },
+        "celular": {
+          "sheet": "e01-d02",
+          "overflowX": 0
+        }
+      },
+      "cycles": [
+        {
+          "cycle": 0,
+          "quality": "balanced",
+          "dpr": 1,
+          "geometries": 80,
+          "textures": 10,
+          "programs": 16,
+          "heapMB": 22.1
+        },
+        {
+          "cycle": 1,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 94,
+          "textures": 10,
+          "programs": 16,
+          "heapMB": 17.8
+        },
+        {
+          "cycle": 2,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 94,
+          "textures": 10,
+          "programs": 16,
+          "heapMB": 18
+        },
+        {
+          "cycle": 3,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 94,
+          "textures": 10,
+          "programs": 16,
+          "heapMB": 18.1
+        }
+      ],
+      "initialJs": {
+        "scripts": 11,
+        "gzipBytes": 234193,
+        "htmlBytes": 90517
+      },
+      "video": {
+        "file": "percurso-ida-e-volta.mp4",
+        "bytes": 5841469,
+        "seconds": 149.9,
+        "speed": "2×",
+        "trimmedLoadS": 6,
+        "endProgress": 0.005051786443034682,
+        "method": "wheel real em 110 passos por sentido, 240 ms entre passos"
+      }
+    },
+    "nature": {
+      "desktop": {
+        "spatial": "ready",
+        "readyMs": 6828,
+        "perScene": [
+          {
+            "scene": "landscape",
+            "calls": 22,
+            "triangles": 770710
+          },
+          {
+            "scene": "horizon",
+            "calls": 15,
+            "triangles": 768422
+          },
+          {
+            "scene": "access",
+            "calls": 19,
+            "triangles": 770980
+          },
+          {
+            "scene": "plots",
+            "calls": 19,
+            "triangles": 770984
+          },
+          {
+            "scene": "relief",
+            "calls": 18,
+            "triangles": 769590
+          },
+          {
+            "scene": "implant",
+            "calls": 32,
+            "triangles": 769222
+          },
+          {
+            "scene": "porch",
+            "calls": 25,
+            "triangles": 768954
+          },
+          {
+            "scene": "conversation",
+            "calls": 40,
+            "triangles": 772322
+          }
+        ],
+        "maxCalls": 40,
+        "maxTriangles": 772322,
+        "dpr": 1,
+        "quality": "balanced",
+        "trees": {
+          "near": 2947,
+          "far": 2653
+        },
+        "geometries": 47,
+        "textures": 6,
+        "programs": 19,
+        "frameMsP50": 700,
+        "frameMsP95": 949.9
+      },
+      "mobile": {
+        "spatial": "ready",
+        "readyMs": 5030,
+        "perScene": [
+          {
+            "scene": "landscape",
+            "calls": 22,
+            "triangles": 770710
+          },
+          {
+            "scene": "horizon",
+            "calls": 16,
+            "triangles": 768566
+          },
+          {
+            "scene": "access",
+            "calls": 19,
+            "triangles": 770980
+          },
+          {
+            "scene": "plots",
+            "calls": 17,
+            "triangles": 769228
+          },
+          {
+            "scene": "relief",
+            "calls": 16,
+            "triangles": 769306
+          },
+          {
+            "scene": "implant",
+            "calls": 32,
+            "triangles": 769222
+          },
+          {
+            "scene": "porch",
+            "calls": 25,
+            "triangles": 768954
+          },
+          {
+            "scene": "conversation",
+            "calls": 37,
+            "triangles": 770426
+          }
+        ],
+        "maxCalls": 37,
+        "maxTriangles": 770980,
+        "dpr": 1.5,
+        "quality": "balanced",
+        "trees": {
+          "near": 2947,
+          "far": 2653
+        },
+        "geometries": 47,
+        "textures": 6,
+        "programs": 19,
+        "frameMsP50": 383.3,
+        "frameMsP95": 516.7
+      },
+      "transitions": [
+        {
+          "name": "paisagem-para-horizonte",
+          "range": [
+            0.1,
+            0.165
+          ],
+          "captured": [
+            0.102,
+            0.133,
+            0.163
+          ]
+        },
+        {
+          "name": "implantacao",
+          "range": [
+            0.6,
+            0.715
+          ],
+          "captured": [
+            0.602,
+            0.657,
+            0.713
+          ]
+        },
+        {
+          "name": "corte-para-o-interior",
+          "range": [
+            0.775,
+            0.884
+          ],
+          "captured": [
+            0.777,
+            0.824,
+            0.87
+          ]
+        }
+      ],
+      "states": {
+        "selection": {
+          "requested": "sr1-t2",
+          "sheet": "sr1-t2",
+          "focusLot": "sr1-t2"
+        },
+        "scenarioSwitch": {
+          "from": "sc-chale",
+          "to": "sc-casa-campo",
+          "url": "/terrenos/natureza?qa=&q=balanced&cenario=sc-casa-campo"
+        },
+        "exploreReturnScrollDeltaPx": 0,
+        "inquiry": {
+          "status": "MODO DEMONSTRAÇÃO",
+          "summary": "Tenho interesse na Serra 01 — Natureza, Terreno T3 · Mirante (código T3, ID sr1-t3, 3,39 ha), visto em /terrenos/natureza?terreno=sr1-t3&cenario=sc-chale. Vertente: Natureza e serras. Gostaria de conhecer as condições e agendar uma apresentação. Cenário explorado: Chalé de encosta, visualização conceitual. (Estudo conceitual com dados fictícios.)"
+        }
+      },
+      "fallback": {
+        "desktop": {
+          "sheet": "sr1-t2",
+          "overflowX": 0
+        },
+        "celular": {
+          "sheet": "sr1-t2",
+          "overflowX": 0
+        }
+      },
+      "cycles": [
+        {
+          "cycle": 0,
+          "quality": "balanced",
+          "dpr": 1,
+          "geometries": 24,
+          "textures": 6,
+          "programs": 19,
+          "heapMB": 19.4
+        },
+        {
+          "cycle": 1,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 47,
+          "textures": 6,
+          "programs": 19,
+          "heapMB": 19.9
+        },
+        {
+          "cycle": 2,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 47,
+          "textures": 6,
+          "programs": 19,
+          "heapMB": 20.1
+        },
+        {
+          "cycle": 3,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 47,
+          "textures": 6,
+          "programs": 19,
+          "heapMB": 20.3
+        }
+      ],
+      "initialJs": {
+        "scripts": 11,
+        "gzipBytes": 234193,
+        "htmlBytes": 33203
+      },
+      "video": {
+        "file": "percurso-ida-e-volta.mp4",
+        "bytes": 4100192,
+        "seconds": 166.7,
+        "speed": "2×",
+        "trimmedLoadS": 8.2,
+        "endProgress": 0.008393977489172196,
+        "method": "wheel real em 110 passos por sentido, 240 ms entre passos"
+      }
+    },
+    "industrial": {
+      "desktop": {
+        "spatial": "ready",
+        "readyMs": 4052,
+        "perScene": [
+          {
+            "scene": "context",
+            "calls": 27,
+            "triangles": 360000
+          },
+          {
+            "scene": "access",
+            "calls": 27,
+            "triangles": 358702
+          },
+          {
+            "scene": "frontage",
+            "calls": 25,
+            "triangles": 326478
+          },
+          {
+            "scene": "perimeter",
+            "calls": 26,
+            "triangles": 359368
+          },
+          {
+            "scene": "implant",
+            "calls": 44,
+            "triangles": 375484
+          },
+          {
+            "scene": "circulation",
+            "calls": 48,
+            "triangles": 375892
+          },
+          {
+            "scene": "overview",
+            "calls": 43,
+            "triangles": 375484
+          },
+          {
+            "scene": "conversation",
+            "calls": 49,
+            "triangles": 376668
+          }
+        ],
+        "maxCalls": 49,
+        "maxTriangles": 376668,
+        "dpr": 1,
+        "quality": "balanced",
+        "trees": {
+          "near": 342,
+          "far": 221
+        },
+        "geometries": 58,
+        "textures": 7,
+        "programs": 22,
+        "frameMsP50": 733.3,
+        "frameMsP95": 900
+      },
+      "mobile": {
+        "spatial": "ready",
+        "readyMs": 5610,
+        "perScene": [
+          {
+            "scene": "context",
+            "calls": 27,
+            "triangles": 360000
+          },
+          {
+            "scene": "access",
+            "calls": 27,
+            "triangles": 358702
+          },
+          {
+            "scene": "frontage",
+            "calls": 22,
+            "triangles": 325278
+          },
+          {
+            "scene": "perimeter",
+            "calls": 25,
+            "triangles": 358928
+          },
+          {
+            "scene": "implant",
+            "calls": 42,
+            "triangles": 373860
+          },
+          {
+            "scene": "circulation",
+            "calls": 47,
+            "triangles": 375880
+          },
+          {
+            "scene": "overview",
+            "calls": 43,
+            "triangles": 375484
+          },
+          {
+            "scene": "conversation",
+            "calls": 50,
+            "triangles": 377056
+          }
+        ],
+        "maxCalls": 50,
+        "maxTriangles": 377056,
+        "dpr": 1.5,
+        "quality": "balanced",
+        "trees": {
+          "near": 342,
+          "far": 221
+        },
+        "geometries": 58,
+        "textures": 7,
+        "programs": 22,
+        "frameMsP50": 366.8,
+        "frameMsP95": 516.7
+      },
+      "transitions": [
+        {
+          "name": "perimetro-se-desenha",
+          "range": [
+            0.36,
+            0.47
+          ],
+          "captured": [
+            0.362,
+            0.415,
+            0.468
+          ]
+        },
+        {
+          "name": "implantacao",
+          "range": [
+            0.52,
+            0.63
+          ],
+          "captured": [
+            0.522,
+            0.575,
+            0.628
+          ]
+        },
+        {
+          "name": "corte-para-o-interior",
+          "range": [
+            0.805,
+            0.875
+          ],
+          "captured": [
+            0.807,
+            0.834,
+            0.861
+          ]
+        }
+      ],
+      "states": {
+        "selection": {
+          "requested": "pl1-a4",
+          "sheet": "pl1-a4",
+          "focusLot": "pl1-a4"
+        },
+        "scenarioSwitch": {
+          "from": "sc-galpao-logistico",
+          "to": "sc-galpao-adm",
+          "url": "/terrenos/industrial?qa=&q=balanced&cenario=sc-galpao-adm"
+        },
+        "exploreReturnScrollDeltaPx": 0,
+        "inquiry": {
+          "status": "MODO DEMONSTRAÇÃO",
+          "summary": "Tenho interesse no Polo 01 — Áreas industriais, Área A2 · Frente Central (código A2, ID pl1-a2, 11,01 ha), visto em /terrenos/industrial?terreno=pl1-a2&cenario=sc-galpao-logistico. Vertente: Áreas industriais. Gostaria de conhecer as condições e agendar uma apresentação. Cenário explorado: Galpão logístico, visualização conceitual. (Estudo conceitual com dados fictícios.)"
+        }
+      },
+      "fallback": {
+        "desktop": {
+          "sheet": "pl1-a4",
+          "overflowX": 0
+        },
+        "celular": {
+          "sheet": "pl1-a4",
+          "overflowX": 0
+        }
+      },
+      "cycles": [
+        {
+          "cycle": 0,
+          "quality": "balanced",
+          "dpr": 1,
+          "geometries": 30,
+          "textures": 6,
+          "programs": 22,
+          "heapMB": 25
+        },
+        {
+          "cycle": 1,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 58,
+          "textures": 7,
+          "programs": 22,
+          "heapMB": 24.2
+        },
+        {
+          "cycle": 2,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 58,
+          "textures": 7,
+          "programs": 22,
+          "heapMB": 24.5
+        },
+        {
+          "cycle": 3,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 58,
+          "textures": 7,
+          "programs": 22,
+          "heapMB": 24.6
+        }
+      ],
+      "initialJs": {
+        "scripts": 11,
+        "gzipBytes": 234193,
+        "htmlBytes": 31639
+      },
+      "video": {
+        "file": "percurso-ida-e-volta.mp4",
+        "bytes": 4043670,
+        "seconds": 186.2,
+        "speed": "2×",
+        "trimmedLoadS": 7.4,
+        "endProgress": 0.006526205710958534,
+        "method": "wheel real em 110 passos por sentido, 240 ms entre passos"
+      }
+    },
+    "estates": {
+      "desktop": {
+        "spatial": "ready",
+        "readyMs": 6797,
+        "perScene": [
+          {
+            "scene": "territory",
+            "calls": 21,
+            "triangles": 546272
+          },
+          {
+            "scene": "limits",
+            "calls": 20,
+            "triangles": 546774
+          },
+          {
+            "scene": "sectors",
+            "calls": 21,
+            "triangles": 583038
+          },
+          {
+            "scene": "access",
+            "calls": 23,
+            "triangles": 584172
+          },
+          {
+            "scene": "implant",
+            "calls": 36,
+            "triangles": 547594
+          },
+          {
+            "scene": "architecture",
+            "calls": 28,
+            "triangles": 545628
+          },
+          {
+            "scene": "surroundings",
+            "calls": 37,
+            "triangles": 547328
+          },
+          {
+            "scene": "conversation",
+            "calls": 40,
+            "triangles": 548720
+          }
+        ],
+        "maxCalls": 40,
+        "maxTriangles": 584172,
+        "dpr": 1,
+        "quality": "balanced",
+        "trees": {
+          "near": 2302,
+          "far": 333
+        },
+        "geometries": 49,
+        "textures": 7,
+        "programs": 21,
+        "frameMsP50": 733.4,
+        "frameMsP95": 966.5
+      },
+      "mobile": {
+        "spatial": "ready",
+        "readyMs": 4970,
+        "perScene": [
+          {
+            "scene": "territory",
+            "calls": 21,
+            "triangles": 546272
+          },
+          {
+            "scene": "limits",
+            "calls": 19,
+            "triangles": 546010
+          },
+          {
+            "scene": "sectors",
+            "calls": 21,
+            "triangles": 583038
+          },
+          {
+            "scene": "access",
+            "calls": 22,
+            "triangles": 583408
+          },
+          {
+            "scene": "implant",
+            "calls": 36,
+            "triangles": 547594
+          },
+          {
+            "scene": "architecture",
+            "calls": 28,
+            "triangles": 545628
+          },
+          {
+            "scene": "surroundings",
+            "calls": 37,
+            "triangles": 547328
+          },
+          {
+            "scene": "conversation",
+            "calls": 38,
+            "triangles": 548092
+          }
+        ],
+        "maxCalls": 38,
+        "maxTriangles": 583408,
+        "dpr": 1.5,
+        "quality": "balanced",
+        "trees": {
+          "near": 2302,
+          "far": 333
+        },
+        "geometries": 49,
+        "textures": 7,
+        "programs": 21,
+        "frameMsP50": 400.1,
+        "frameMsP95": 566.6
+      },
+      "transitions": [
+        {
+          "name": "territorio-desce-aos-limites",
+          "range": [
+            0.09,
+            0.2
+          ],
+          "captured": [
+            0.092,
+            0.145,
+            0.198
+          ]
+        },
+        {
+          "name": "implantacao",
+          "range": [
+            0.54,
+            0.65
+          ],
+          "captured": [
+            0.542,
+            0.595,
+            0.648
+          ]
+        },
+        {
+          "name": "corte-para-o-interior",
+          "range": [
+            0.705,
+            0.812
+          ],
+          "captured": [
+            0.707,
+            0.752,
+            0.798
+          ]
+        }
+      ],
+      "states": {
+        "selection": {
+          "requested": "fz1-p2",
+          "sheet": "fz1-p2",
+          "focusLot": "fz1-p2"
+        },
+        "scenarioSwitch": {
+          "from": "sc-mansao",
+          "to": "sc-casa-sede",
+          "url": "/terrenos/grandes-areas?qa=&q=balanced&cenario=sc-casa-sede"
+        },
+        "exploreReturnScrollDeltaPx": 0,
+        "inquiry": {
+          "status": "MODO DEMONSTRAÇÃO",
+          "summary": "Tenho interesse na Fazenda 01 — Grandes áreas, Propriedade P1 · Campo Alto (código P1, ID fz1-p1, 150,95 ha), visto em /terrenos/grandes-areas?terreno=fz1-p1&cenario=sc-mansao. Vertente: Grandes áreas. Gostaria de conhecer as condições e agendar uma apresentação. Cenário explorado: Mansão contemporânea, visualização conceitual. (Estudo conceitual com dados fictícios.)"
+        }
+      },
+      "fallback": {
+        "desktop": {
+          "sheet": "fz1-p2",
+          "overflowX": 0
+        },
+        "celular": {
+          "sheet": "fz1-p2",
+          "overflowX": 0
+        }
+      },
+      "cycles": [
+        {
+          "cycle": 0,
+          "quality": "balanced",
+          "dpr": 1,
+          "geometries": 24,
+          "textures": 6,
+          "programs": 21,
+          "heapMB": 50
+        },
+        {
+          "cycle": 1,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 49,
+          "textures": 7,
+          "programs": 21,
+          "heapMB": 30.2
+        },
+        {
+          "cycle": 2,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 49,
+          "textures": 7,
+          "programs": 21,
+          "heapMB": 30.4
+        },
+        {
+          "cycle": 3,
+          "quality": "static",
+          "dpr": 1,
+          "geometries": 49,
+          "textures": 7,
+          "programs": 21,
+          "heapMB": 30.5
+        }
+      ],
+      "initialJs": {
+        "scripts": 11,
+        "gzipBytes": 234193,
+        "htmlBytes": 37393
+      },
+      "video": {
+        "file": "percurso-ida-e-volta.mp4",
+        "bytes": 4013374,
+        "seconds": 181,
+        "speed": "2×",
+        "trimmedLoadS": 4.3,
+        "endProgress": 0.006517433367182976,
+        "method": "wheel real em 110 passos por sentido, 240 ms entre passos"
+      }
+    }
+  },
+  "console": [],
+  "errors": [],
+  "partialRecapture": [
+    {
+      "only": "nature,industrial,estates",
+      "parts": [
+        "transitions"
+      ],
+      "at": "2026-12-04T10:13:13.291Z"
+    },
+    {
+      "only": "nature,estates",
+      "parts": [
+        "states"
+      ],
+      "at": "2026-12-04T10:24:13.941Z"
+    },
+    {
+      "only": "todas",
+      "parts": [
+        "bundle"
+      ],
+      "at": "2026-12-04T10:32:44.678Z"
+    }
+  ]
+}
