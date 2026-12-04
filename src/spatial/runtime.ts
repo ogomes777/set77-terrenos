@@ -570,9 +570,12 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
     if (preview) preview.setCutaway(preview === fh ? cut : 0);
     if (Math.abs(prevGrowth - growth) > 1e-4 || Math.abs(prevCut - cut) > 1e-4) {
       dirty = true;
-      shadowDirtyAt = now;
       if (preview) preview.group.traverse((ob) => ((ob as THREE.Mesh).castShadow = false));
       if (fh) fh.roof.traverse((ob) => ((ob as THREE.Mesh).castShadow = false));
+      // no começo da mudança o mapa de sombras ainda tem a construção inteira: refaz uma vez sem ela.
+      // Sem isso, ao voltar pela implantação a sombra da casa pronta ficava no chão enquanto ela se desfazia.
+      if (!shadowDirtyAt) rig.sun.shadow.needsUpdate = true;
+      shadowDirtyAt = now;
     } else if (shadowDirtyAt && now - shadowDirtyAt > 220) {
       shadowDirtyAt = 0;
       if (preview && growth > 0.99) preview.group.traverse((ob) => {
