@@ -61,6 +61,11 @@ async function go(page, p, settle = 1100) {
   await page.waitForTimeout(settle);
 }
 const journeyIs = (page, j) => page.waitForFunction((j) => document.querySelector('.stage')?.dataset.journey === j, j, { timeout: 30_000 });
+// SwiftShader desenha poucos quadros por segundo: a transição de 1,1 s de animação pode levar vários segundos reais
+const settled = async (page, extra = 600) => {
+  await page.waitForFunction(() => window.__TERRENOS_QA__?.info().moving === false, null, { timeout: 60_000 });
+  await page.waitForTimeout(extra);
+};
 const jpg = (page, dir, name) => page.screenshot({ path: path.join(dir, `${name}.jpg`), type: 'jpeg', quality: 80 });
 const pad = (n) => String(n).padStart(2, '0');
 const scenePoint = (s) => (s.id === 'conversation' ? 0.985 : (s.range[0] + s.range[1]) / 2);
@@ -238,11 +243,11 @@ for (const v of V) {
       const y0 = await page.evaluate(() => scrollY);
       await page.evaluate(() => window.__TERRENOS_QA__.runtime.enterExplore());
       await journeyIs(page, 'explore');
-      await page.waitForTimeout(1800);
+      await settled(page, 1200);
       await jpg(page, dir, 'estado-4-explorar');
       await page.keyboard.press('Escape');
       await journeyIs(page, 'cinematic');
-      await page.waitForTimeout(1500);
+      await settled(page, 1200);
       st.exploreReturnScrollDeltaPx = Math.abs((await page.evaluate(() => scrollY)) - y0);
       await jpg(page, dir, 'estado-5-voltou-do-explorar');
       // 6. tour pelos ambientes
@@ -251,7 +256,7 @@ for (const v of V) {
       await journeyIs(page, 'tour');
       for (let i = 0; i < 4; i++) {
         if (i) await page.evaluate((i) => window.__TERRENOS_QA__.runtime.tourGo(i), i);
-        await page.waitForTimeout(3000);
+        await settled(page, 1500);
         await jpg(page, dir, `estado-6-tour-${i + 1}`);
       }
       await page.keyboard.press('Escape');

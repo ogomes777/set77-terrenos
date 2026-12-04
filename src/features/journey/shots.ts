@@ -64,7 +64,7 @@ export const JOURNEYS: Record<Vertical, JourneyDef> = {
       S('conversation', 'conversar', 'Conversar', 0.89, 1),
     ],
     construction: [0.6, 0.715],
-    cutaway: [0.775, 0.83],
+    cutaway: [0.775, 0.862],
     reveal: [0.31, 0.39],
     vh: 1050,
     tourLabels: ['Fachada', 'Planta', 'Estar', 'Varanda'],

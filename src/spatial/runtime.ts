@@ -812,6 +812,8 @@ export async function createRuntime(o: RuntimeOptions): Promise<Runtime> {
         owner: cameraOwnerFor(store.getState().journey),
         orbitEnabled: controls.enabled,
         frameTimes: [...frameTimes],
+        // QA: há transição de câmera em curso (entrar/sair de explorar e tour, troca de parada do tour)
+        moving: !!trans || !!tourTrans,
       };
     },
     dispose() {
