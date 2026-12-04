@@ -214,7 +214,7 @@ Os benchmarks não foram alterados e nenhuma marca, contato ou conteúdo deles f
 - **Celular:** é emulação no Chromium (Pixel 7 no E2E; 390×844 com toque nas capturas). Safari/iOS e Android real não foram testados.
 - **Leitor de tela real não foi usado.** A acessibilidade foi verificada por papéis ARIA nos testes, teclado e reduced-motion.
 - **Vídeos de referência e capturas dos benchmarks** ficam fora do git (mídia de terceiros). Nesta sessão estavam só no scratchpad, que é temporário e some quando a sessão termina; os originais continuam no pacote do briefing.
-- **Sem deploy:** não houve pedido. Esta sessão não publicou nada, e não conferiu o que está hoje na URL pública citada na devolutiva.
+- **Publicação:** o projeto na Vercel está ligado a esta branch, e cada push gera um deploy de produção. Os pushes desta sessão foram publicados assim, um por commit; nenhum deploy foi feito à mão. A pedido do usuário (04/12/2026), conferi https://set77-terrenos.vercel.app/: aponta para `68e511a`, estado READY. As quatro jornadas abrem com o 3D no desktop e no celular, sem erro de página. As fichas `/areas/`, `/propriedades/` e `/terrenos/` respondem 200, e `/empreendimentos/polo-01/lotes/pl1-a2` responde 404. Publicar não é aprovação estética nem aceite final.
 
 ## 5. Dependências de dados reais
 Tudo abaixo continua **ausente** e por isso aparece nas páginas como estudo conceitual. Nenhum valor foi inventado.
