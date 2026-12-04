@@ -11,7 +11,7 @@
 - Pendências / próximo passo:
 
 ## Estado atual
-Pacote e visualizador local entregues. Landing final, 3D autoral, disponibilidade, painel, API e integrações: não implementados neste pacote. (Atualização: a base local 0.1.0 foi implementada — ver a entrada de 03/12/2026 abaixo. A v0.2.0, com as quatro vertentes navegáveis e evidências por vertente em `qa/evidence/v0.2.0/`, está nas etapas 1–7 da devolutiva; não é aceite final.) Áudio integral e todos os frames individuais: não auditados; originais preservados para revisão. Nome público e dados reais: pendentes.
+Pacote e visualizador local entregues. Landing final, 3D autoral, disponibilidade, painel, API e integrações: não implementados neste pacote. (Atualização: a base local 0.1.0 foi implementada — ver a entrada de 03/12/2026 abaixo. A v0.2.0, com as quatro vertentes navegáveis e evidências por vertente em `qa/evidence/v0.2.0/`, está nas etapas 1–7 da devolutiva; a etapa 8 junta as quatro numa landing contínua; não é aceite final.) Áudio integral e todos os frames individuais: não auditados; originais preservados para revisão. Nome público e dados reais: pendentes.
 
 ---
 
@@ -228,3 +228,22 @@ Receber (1) e (2): sem geometria e regras reais, qualquer refinamento visual con
 - **Publicação:** o projeto na Vercel publica em produção a cada push nesta branch, e os commits desta sessão foram ao ar assim, sem deploy manual. Quando o usuário pediu para publicar (04/12/2026), a produção já estava em `68e511a`. Conferi https://set77-terrenos.vercel.app/ num navegador (SwiftShader, 1440×900 e 390×844): as quatro jornadas abrem com o 3D, não há erro de página, as fichas novas respondem 200 e o caminho antigo com `lotes` responde 404 fora do condomínio. Publicar não é aprovação estética nem aceite final.
 - **Diferença visual que permanece:** ver a seção 3 do relatório. A lógica de percurso está próxima das referências. O acabamento está longe: luz única, vegetação low-poly, arquitetura sem esquadrias reais, nenhuma fotografia. Ficaram de fora isolar o terreno (V13), a medida que conta (V02) e a pausa em cartão na natureza (V16).
 - **Próximo passo material:** dados reais por vertente (polígono e topografia, masterplan e regras, plantas, estoque e canal comercial) e aprovação da direção visual. Sem dependência externa, pode avançar a luz dirigida ao longo do percurso, o isolamento do terreno, a vegetação e as esquadrias.
+
+### Etapa 8 — landing contínua com as quatro vertentes (04/12/2026)
+- **Requisito (mensagem do usuário, 04/12/2026):** condomínio, natureza e serras, áreas industriais e grandes áreas na mesma landing, uma embaixo da outra e nessa ordem. Nada de escolher capítulo, clicar em “Abrir a jornada” ou ir para outra página: rolando, aparece tudo. O fundo tem de ser contínuo, sem borda, risco, barra ou traço, sem sensação de troca de página ou de seção.
+- **Decisão:** a página inicial passa a ter as quatro jornadas em sequência. Cada vertente continua com o seu mundo 3D, a sua narrativa e o seu estado (mesmo ID por terreno, link direto, explorar, tour, modo sem WebGL). Não juntei os quatro mundos numa geografia só porque isso reescreveria a base. As jornadas já existentes viraram blocos da mesma página.
+- **Como a passagem funciona:**
+  - No fim de cada vertente, a faixa que era da conversa vira a passagem: a câmera sobe para a vista aérea e o texto anuncia a seguinte (“Na sequência · Natureza e serras”).
+  - Na altura de tela seguinte, o palco da próxima vertente entra por cima do anterior, com opacidade presa à rolagem. A anterior continua por baixo até ser coberta: em nenhum ponto aparece um fundo vazio, uma faixa ou uma borda.
+  - O texto troca quando a próxima vertente passa do meio da tela, e o cabeçalho passa a falar com ela (Lotes → Terrenos → Áreas → Propriedades; Conversar abre o interesse com o contexto dela).
+  - O 3D de cada vertente só é montado quando ela chega a 2,5 telas de distância, e é desmontado a mais de 4. Na prática ficam no máximo duas montadas ao mesmo tempo. Palco fora da tela não desenha (`setActive` no runtime).
+- **O que saiu:** os cartões das quatro vertentes (“Abrir a jornada”) no início de cada jornada. No condomínio ficou uma linha de texto com as quatro, em ordem, e “Role para descer por todas”, sem link. A conversa existe só no fim da página (grandes áreas).
+- **Endereços:** `/terrenos/<vertente>` redireciona para `/#<vertente>`. O link de retomada e o “Ver no lugar (3D)” da ficha estática levam a `/?terreno=<id>#<vertente>`, e a página desce até a escolha daquela vertente com a ficha aberta. As âncoras das cenas levam o slug da vertente depois da primeira (`#natureza-acesso`), para não repetir ids.
+- **Testes:** `npm run typecheck` sem erros; `npm test` 34/34; `npm run build` com 203 páginas; `npm run test:e2e` 64/64 (17,6 min) no build final, incluindo o novo `tests/e2e/landing.spec.ts`. A primeira rodada completa deu 57/64. Seis falhas eram dos testes, que buscavam elementos na página inteira e agora encontram as quatro vertentes; foram restritos ao bloco de cada uma. Uma era defeito real: os rádios de cenário das quatro vertentes tinham o mesmo `name` e, na mesma página, viravam um grupo só. Agora cada vertente tem o seu, e o teste da landing confere isso.
+- **Inspeção visual real:** capturas da passagem, de 25%, 50% e 75% da entrada e da abertura de cada vertente, em 1440×900 e 390×844, nas três passagens (`qa/evidence/landing-continua/`, 32 imagens, todas abertas).
+- **Limites e pendências:**
+  - A passagem é uma fusão entre dois mundos, não um voo contínuo sobre uma geografia única. Uma geografia só, com as quatro vertentes no mesmo terreno, é o passo seguinte se a direção quiser.
+  - A conversa do fim fala da propriedade das grandes áreas. Para as outras vertentes, o interesse sai pelo Conversar do cabeçalho enquanto se está nelas.
+  - Ao descer rápido, a vertente seguinte pode aparecer primeiro como pôster (quadro renderizado da própria cena) enquanto o 3D monta. Em SwiftShader leva de 4 a 7 s; em GPU real não foi medido.
+  - No celular, o título da passagem da natureza para as áreas industriais fica sobre mata escura e perde contraste.
+  - LCP, CLS e INP da página com quatro vertentes não foram medidos.
