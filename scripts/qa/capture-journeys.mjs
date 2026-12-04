@@ -349,10 +349,13 @@ for (const v of V) {
       await mkdir(vdir, { recursive: true });
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: vdir, size: { width: 1280, height: 720 } } });
       const page = await ctx.newPage();
+      const recStart = Date.now();
       watch(page, `${v.id}/video`);
       await page.goto(`${BASE}${v.path}?qa&q=${Q}`);
       await ready(page);
       await page.waitForTimeout(1500);
+      // a gravação começa com a página: o vídeo final corta a montagem do 3D (fica registrada em readyMs)
+      const trimS = Math.max(0, (Date.now() - recStart) / 1000 - 1);
       // rolagem real (wheel) do topo ao fim e de volta, em passos regulares: o diretor amortece a câmera
       const H = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       const steps = 110;
@@ -368,11 +371,12 @@ for (const v of V) {
       await ctx.close();
       const raw = (await readdir(vdir)).find((f) => f.endsWith('.webm'));
       const out = path.join(dir, 'percurso-ida-e-volta.mp4');
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(vdir, raw), '-vf', 'scale=960:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out]);
-      // folha de quadros (1 a cada 4 s) para inspeção rápida do vídeo
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-vf', 'fps=1/4,scale=320:-2,tile=6x4', '-frames:v', '1', '-q:v', '4', path.join(dir, 'percurso-quadros.jpg')]);
-      const dur = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).toString().trim();
-      m.video = { file: 'percurso-ida-e-volta.mp4', bytes: (await stat(out)).size, seconds: +(+dur).toFixed(1), endProgress, method: `wheel real em ${steps} passos por sentido, 240 ms entre passos` };
+      // SwiftShader desenha devagar e cada passo de rolagem leva ~1 s: o vídeo sai em velocidade 2× (declarado no relatório)
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', trimS.toFixed(2), '-i', path.join(vdir, raw), '-vf', 'setpts=0.5*PTS,scale=960:-2', '-r', '25', '-c:v', 'libx264', '-preset', 'slow', '-crf', '31', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', out]);
+      const dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out]).toString().trim();
+      // folha de quadros: 24 quadros espalhados pelo vídeo inteiro (ida na metade de cima, volta na de baixo)
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-vf', `fps=24/${dur.toFixed(2)},scale=320:-2,tile=6x4`, '-frames:v', '1', '-q:v', '4', path.join(dir, 'percurso-quadros.jpg')]);
+      m.video = { file: 'percurso-ida-e-volta.mp4', bytes: (await stat(out)).size, seconds: +dur.toFixed(1), speed: '2×', trimmedLoadS: +trimS.toFixed(1), endProgress, method: `wheel real em ${steps} passos por sentido, 240 ms entre passos` };
       await rm(vdir, { recursive: true, force: true });
     } catch (e) {
       fail(`${v.id}/video`, e);
