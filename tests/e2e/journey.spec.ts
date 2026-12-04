@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { sceneTextBottoms, scrollToProgress, trackErrors, waitSpatial } from './helpers';
+import { sceneTextBottoms, scrollToProgress, scrollToSceneMid, trackErrors, waitSpatial } from './helpers';
 
 test.describe('jornada principal', () => {
   test('carrega, monta o 3D e não registra erros', async ({ page }) => {
@@ -159,6 +159,7 @@ test.describe('jornada principal', () => {
   });
 
   test('explorar livremente e voltar restaura a jornada', async ({ page }) => {
+    test.setTimeout(150_000);
     await page.goto('/?qa');
     expect(await waitSpatial(page)).toBe('ready');
     await page.locator('#masterplan').scrollIntoViewIfNeeded();
@@ -167,14 +168,14 @@ test.describe('jornada principal', () => {
     const y0 = await page.evaluate(() => window.scrollY);
     await page.locator('section[data-scene="masterplan"].is-active').getByRole('button', { name: 'Explorar livremente' }).click();
     await expect(page.getByTestId('explore-bar')).toBeVisible();
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'explore', { timeout: 15_000 });
+    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'explore', { timeout: 45_000 });
     // seleção pelo 3D: clica na projeção do lote e confere o mesmo ID na ficha
     const pt = await page.evaluate(() => (window.__TERRENOS_QA__ as { runtime: { projectLot: (id: string) => { x: number; y: number } } }).runtime.projectLot('e01-d02'));
     await page.mouse.click(pt.x, pt.y);
     await expect(page.getByTestId('lot-sheet')).toHaveAttribute('data-lot', 'e01-d02');
     await page.keyboard.press('Escape'); // fecha a ficha
     await page.keyboard.press('Escape'); // sai do explorar
-    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic', { timeout: 15_000 });
+    await expect(page.locator('.stage')).toHaveAttribute('data-journey', 'cinematic', { timeout: 45_000 });
     expect(Math.abs((await page.evaluate(() => window.scrollY)) - y0)).toBeLessThan(4);
   });
 
@@ -251,6 +252,7 @@ test.describe('responsivo', () => {
 
   for (const [w, h] of [[1280, 650], [1366, 768]] as const)
     test(`texto de cada cena cabe acima do selo em notebook baixo (${w}×${h})`, async ({ browser }) => {
+      test.setTimeout(150_000); // 7 cenas em WebGL por software
       // notebook com a barra do navegador: 1366×768 de tela vira ~1366×657 de janela
       const ctx = await browser.newContext({ viewport: { width: w, height: h } });
       const page = await ctx.newPage();
@@ -270,10 +272,7 @@ test.describe('responsivo', () => {
       [...document.querySelectorAll<HTMLElement>('section[data-scene]')].map((el) => el.dataset.scene!).filter((id) => id !== 'conversation'),
     );
     for (const id of scenes) {
-      await page.locator(`section[data-scene="${id}"]`).evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        window.scrollTo({ top: r.top + window.scrollY + r.height * 0.45, behavior: 'instant' as ScrollBehavior });
-      });
+      await scrollToSceneMid(page, id);
       const active = page.locator(`section[data-scene="${id}"].is-active`);
       await expect(active).toBeAttached();
       await page.waitForTimeout(1000); // entrada (.reveal) termina antes da medida

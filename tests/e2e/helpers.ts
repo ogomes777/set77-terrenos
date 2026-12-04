@@ -30,16 +30,32 @@ export async function scrollToProgress(page: Page, p: number) {
  * Com 3D a camada de texto é fixa: o que passar da tela (ou do selo conceitual) fica inalcançável.
  * Percorre as cenas da jornada (menos a conversa, que rola em fluxo normal) e devolve onde o texto termina.
  */
+/**
+ * Rola até 45% da faixa de progresso da cena com o mesmo mapeamento do app
+ * (topo da jornada + p × (altura − janela)). A faixa sai da altura alocada de cada seção (vh no estilo).
+ * Rolar para 45% da seção no DOM não serve: a seção tem altura faixa × vh, mas o progresso divide por
+ * (altura − janela), e nas cenas finais o ponto cai na cena seguinte, conforme a altura da janela.
+ */
+export async function scrollToSceneMid(page: Page, id: string) {
+  await page.evaluate((id) => {
+    const secs = [...document.querySelectorAll<HTMLElement>('section[data-scene]')];
+    const vh = (el: HTMLElement) => parseFloat(el.style.height || el.style.minHeight);
+    const total = secs.reduce((a, el) => a + vh(el), 0);
+    const i = secs.findIndex((el) => el.dataset.scene === id);
+    const before = secs.slice(0, i).reduce((a, el) => a + vh(el), 0);
+    const p = (before + vh(secs[i]) * 0.45) / total;
+    const j = document.getElementById('conteudo')!.getBoundingClientRect();
+    window.scrollTo({ top: j.top + window.scrollY + p * (j.height - window.innerHeight), behavior: 'instant' as ScrollBehavior });
+  }, id);
+}
+
 export async function sceneTextBottoms(page: Page) {
   const scenes = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('section[data-scene]')].map((el) => el.dataset.scene!).filter((id) => id !== 'conversation'),
   );
   const out: { id: string; bottom: number; limit: number }[] = [];
   for (const id of scenes) {
-    await page.locator(`section[data-scene="${id}"]`).evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      window.scrollTo({ top: r.top + window.scrollY + r.height * 0.45, behavior: 'instant' as ScrollBehavior });
-    });
+    await scrollToSceneMid(page, id);
     const active = page.locator(`section[data-scene="${id}"].is-active`);
     await expect(active).toBeAttached();
     await page.waitForTimeout(1300); // entrada (.reveal, 0,8 s + atraso) termina antes da medida
