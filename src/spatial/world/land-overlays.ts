@@ -173,9 +173,18 @@ export function groundLabel(title: string, sub: string, x: number, y: number, wi
   g.fillStyle = 'rgba(255,248,236,0.96)';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = '600 120px "Helvetica Neue", Arial, sans-serif';
+  // o corpo diminui até caber: nomes longos (“A2 · Frente Central”) eram cortados na borda da textura
+  const fit = (text: string, weight: number, max: number, min: number) => {
+    let size = max;
+    g.font = `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`;
+    while (size > min && g.measureText(text).width > W * 0.94) {
+      size -= 4;
+      g.font = `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`;
+    }
+  };
+  fit(title, 600, 120, 48);
   g.fillText(title, W / 2, Hc * 0.4);
-  g.font = '500 62px "Helvetica Neue", Arial, sans-serif';
+  fit(sub, 500, 62, 32);
   g.fillStyle = 'rgba(255,236,206,0.9)';
   g.fillText(sub, W / 2, Hc * 0.82);
   const tex = new THREE.CanvasTexture(cv);
